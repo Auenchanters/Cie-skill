@@ -1,0 +1,31 @@
+id,doc,source_type,exam_kind,session,q,part,marks,unit,topic,qtype,format,portion,same_as,text_quality,text
+QB-01,QB,qb,,,,,,1,flame,flame-gland-working,theory,,,,Explain the working of the flame gland of a fire dragon with a neat sketch.
+QB-02,QB,qb,,,,,,1,scale,scale-armour-layers,theory,,,,Describe the three layers of dragon scale armour and the role of each layer.
+QB-03,QB,qb,,,,,,2,hoard,hoard-assay-method,theory,,,,Explain the acid-free method used to assay the gold in a dragon hoard.
+QB-04,QB,qb,,,,,,1,wing,wing-bone-structure,theory,uncertain,,,Describe the hollow bone structure of a dragon wing.
+QB-05,QB,qb,,,,,,2,cave,cave-ventilation,theory,,,,Explain how smoke is vented from a dragon cave.
+QB-06,QB,qb,,,,,,1,flame,flame-colour-differentiate,differentiate,,,,Differentiate between blue flame and orange flame in dragons.
+TUT-1,TUT1,tutorial,,,,,,1,wing,wing-lift-numerical,numerical,,,,A dragon of mass 500 kg glides at 20 m/s with a wing area of 40 m2. Find its lift coefficient.
+TUT-2,TUT1,tutorial,,,,,,2,egg,egg-incubation-numerical,numerical,,,,A dragon egg must be kept at 900 degrees for 30 days. Find the number of logs needed if one log burns for 2 hours.
+TUT-3,TUT1,tutorial,,,,,,1,roar,roar-decibel-numerical,numerical,,,,A dragon roar measures 120 dB at 10 m. Find the sound level at 40 m.
+ASG1-1,ASG1,assignment,,2026-09,,,,2,hoard,hoard-assay-method,theory,,,,Explain the acid-free method used to assay the gold in a dragon hoard.
+ASG1-2,ASG1,assignment,,2026-09,,,,1,flame,flame-temperature-numerical,numerical,,,,A flame gland burns 3 kg of fuel per minute at 1200 degrees. Find the heat released in 5 minutes.
+ASG1-3,ASG1,assignment,,2026-09,,,,2,egg,egg-shell-strength-theory,theory,,,,Why is a dragon eggshell stronger than a hen eggshell? Give three reasons.
+CIE1-2024-1a,CIE1-2024,paper,CIE1,2024-10,1,a,10,1,flame,flame-gland-working,theory,,,,"Explain the working of the flame gland of a fire dragon, with a neat sketch."
+CIE1-2024-1b,CIE1-2024,paper,CIE1,2024-10,1,b,5,1,wing,wing-lift-numerical,numerical,,,,A dragon of mass 650 kg glides at 25 m/s with a wing area of 50 m2. Find its lift coefficient.
+CIE1-2024-2a,CIE1-2024,paper,CIE1,2024-10,2,a,10,1,scale,scale-armour-layers,theory,,,,"With a labelled diagram, explain how scale armour protects a dragon from arrows."
+CIE1-2024-2b,CIE1-2024,paper,CIE1,2024-10,2,b,5,1,scale,scale-colour-camouflage,theory,,,,How does scale colour help a dragon hide in forests?
+CIE1-2024-3a,CIE1-2024,paper,CIE1,2024-10,3,a,10,2,sleep,dragon-sleep-cycle,theory,,,,Describe the hibernation cycle of a mountain dragon.
+CIE1-2024-3b,CIE1-2024,paper,CIE1,2024-10,3,b,5,1,roar,roar-decibel-numerical,numerical,,,,A dragon roar measures 110 dB at 5 m. Find the sound level at 20 m.
+CIE1-2025-1a,CIE1-2025,paper,CIE1,2025-10,1,a,10,1,wing,wing-lift-numerical,numerical,,,,A dragon of mass 400 kg glides at 15 m/s with a wing area of 30 m2. Find its lift coefficient.
+CIE1-2025-1b,CIE1-2025,paper,CIE1,2025-10,1,b,5,1,flame,flame-colour-differentiate,differentiate,,,,Differentiate between blue flame and orange flame in dragons.
+CIE1-2025-2a,CIE1-2025,paper,CIE1,2025-10,2,a,10,1,scale,scale-armour-layers,theory,,,,List the layers of dragon scale armour. What does the middle layer do?
+CIE1-2025-2b,CIE1-2025,paper,CIE1,2025-10,2,b,5,1,roar,roar-decibel-numerical,numerical,,,,A dragon roar measures 100 dB at 8 m. Find the sound level at 32 m.
+CIE1-2025-3a,CIE1-2025,paper,CIE1,2025-10,3,a,10,1,flame,flame-temperature-numerical,numerical,,,,A flame gland burns 2 kg of fuel per minute at 1000 degrees. Find the heat released in 4 minutes.
+CIE1-2025-3b,CIE1-2025,paper,CIE1,2025-10,3,b,5,3,tail,tail-balance-theory,theory,out,,,Explain how a dragon uses its tail to balance in flight.
+CIE1-2026-1a,CIE1-2026,paper,CIE1,2026-10,1,a,10,2,hoard,hoard-assay-method,theory,,,,Explain the acid-free method used to assay the gold in a dragon hoard.
+CIE1-2026-1b,CIE1-2026,paper,CIE1,2026-10,1,b,5,1,flame,flame-temperature-numerical,numerical,,,,A flame gland burns 4 kg of fuel per minute at 1100 degrees. Find the heat released in 6 minutes.
+CIE1-2026-2a,CIE1-2026,paper,CIE1,2026-10,2,a,10,2,egg,egg-shell-strength-theory,theory,,,,Give three reasons why dragon eggshells are hard to break.
+CIE1-2026-2b,CIE1-2026,paper,CIE1,2026-10,2,b,5,1,wing,wing-lift-numerical,numerical,,,,A dragon of mass 300 kg glides at 10 m/s with a wing area of 25 m2. Find its lift coefficient.
+CIE1-2026-3a,CIE1-2026,paper,CIE1,2026-10,3,a,10,1,wing,wing-bone-structure,theory,,,,Describe the hollow bone structure of a dragon wing.
+CIE1-2026-3b,CIE1-2026,paper,CIE1,2026-10,3,b,5,2,hoard,,theory,,,,Explain why stolen hoard gold is said to be cursed.

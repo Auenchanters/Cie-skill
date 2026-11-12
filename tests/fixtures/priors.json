@@ -1,0 +1,15 @@
+{
+  "_note": "Frozen copy of the spec section 10 assumed priors, so tests do not move when the shipped priors are measured.",
+  "yields": {
+    "assignment": {"pi0": 0.45, "basis": "assumed"},
+    "hint":       {"pi0": 0.60, "basis": "assumed"},
+    "past_same":  {"pi0": 0.45, "basis": "assumed"},
+    "past_other": {"pi0": 0.15, "basis": "assumed"},
+    "tutorial":   {"pi0": 0.15, "basis": "assumed"},
+    "lab":        {"pi0": 0.15, "basis": "assumed"},
+    "qb":         {"pi0": 0.10, "basis": "assumed"},
+    "model":      {"pi0": 0.10, "basis": "assumed"},
+    "notes":      {"pi0": 0.05, "basis": "assumed"},
+    "syllabus":   {"pi0": 0.05, "basis": "assumed"}
+  }
+}

@@ -17,9 +17,8 @@
 \newtcolorbox{tipbox}[1]{enhanced,breakable,colback=orange!6,colframe=orange!70!black,title={#1},fonttitle=\bfseries\small,boxrule=0.6pt,arc=2pt}
 \newcommand{\ans}{\textbf{\color{blue!45!black}Answer.}\ }
 \newcommand{\hp}{\hfill\textit{Hence proved.}}
-\newcommand{\sss}{$\bigstar\bigstar\bigstar$}
-\newcommand{\ssn}{$\bigstar\bigstar$}
-\newcommand{\sn}{$\bigstar$}
+\newcommand{\tier}[1]{{\normalfont\bfseries[Tier #1]}}
+\newcommand{\unc}{{\normalfont\itshape[uncertain portion]}}
 \newcommand{\src}[1]{\hspace{1em plus 1fill}{\normalfont\footnotesize #1}}
 \newcommand{\ee}[2]{#1\times10^{#2}}
 \newcommand{\cc}[1]{\texttt{#1}}
@@ -48,11 +47,11 @@
 \lstset{style=c}
 
 % Usage: qa (above) is the default: question in exam wording + marks + source line, then \A and the answer.
-%        Put the star in the question title, e.g. \begin{qa}{\sss{} Q. ...}{5 marks}{Asked: ...}.
+%        Put the tier in the question title, e.g. \begin{qa}{\tier{1} Q. ...}{5 marks}{Asked: CIE-1 2025 Q2(c); in Assignment 1}.
 %        No cross-references between boxes: repeat a figure/table instead of writing "see A4".
-%        qbox (older compact style): \begin{qbox}{ID \sss{} Question text\src{source tags}} answer \end{qbox}
+%        qbox (older compact style): \begin{qbox}{ID \tier{2} Question text\src{source tags}} answer \end{qbox}
 %        \begin{tipbox}{Title} ... \end{tipbox}
-%        Stars: \sss (past paper / assignment), \ssn (syllabus/bank), \sn (notes only)
+%        Tiers come from ranking.csv (scripts/cie.py rank); add \unc{} for an uncertain-portion question.
 \begin{document}
 
 % --- title, read-first box, evidence table, answers, study-order box ---

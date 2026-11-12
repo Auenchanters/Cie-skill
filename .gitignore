@@ -6,3 +6,9 @@ __pycache__/
 *.log
 *.out
 *.toc
+
+# Real course data and run outputs (department material; keep local)
+data/
+work/
+.pytest_cache/
+Old papers/

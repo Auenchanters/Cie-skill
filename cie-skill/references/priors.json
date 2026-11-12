@@ -1,0 +1,15 @@
+{
+  "_note": "Type-level yields: P(type asked | type touched by this source kind, type in portion). Measured on four real CIE-1 papers (MSRIT, Sem 1, Oct 2026: physics, maths, C, mech), each scored blind against material that existed before it. Small samples: update these as scorecards accumulate. A course's own scorecards (--history) outweigh these priors once they exist.",
+  "yields": {
+    "assignment": {"pi0": 0.33, "basis": "measured: 8 of 24 in-portion types asked (mech)"},
+    "hint":       {"pi0": 0.60, "basis": "assumed (no measurement yet)"},
+    "past_same":  {"pi0": 0.33, "basis": "measured: 15 of 46 (physics 8/8, maths 1/5, C 5/14, mech 1/19)"},
+    "past_other": {"pi0": 0.24, "basis": "measured: 12 of 49 (physics 6/9, maths 3/7, C 3/14, mech 0/19)"},
+    "tutorial":   {"pi0": 0.36, "basis": "measured: 12 of 33 (physics 3/16, maths 9/17)"},
+    "lab":        {"pi0": 0.08, "basis": "measured: 1 of 13 (C)"},
+    "qb":         {"pi0": 0.28, "basis": "measured: 19 of 69 (physics 8/31, maths 11/38)"},
+    "model":      {"pi0": 0.39, "basis": "measured: 9 of 23 (maths)"},
+    "notes":      {"pi0": 0.11, "basis": "measured: 2 of 19 (C 2/11, mech 0/8)"},
+    "syllabus":   {"pi0": 0.19, "basis": "measured: 22 of 114 (physics 9/28, maths 4/15, C 5/32, mech 4/39)"}
+  }
+}

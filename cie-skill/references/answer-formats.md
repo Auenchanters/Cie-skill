@@ -41,4 +41,4 @@ Write the theorem used (e.g. Euler: x u_x + y u_y = n u), show partial derivativ
 Definition of the concept in one line → apply each named element of the concept to the given context (the context in the question, not a generic student example) in numbered points → conclusion. Use the course's terms by name (logos/ethos/pathos, SWOC, Eisenhower quadrants).
 
 ## Order of study box
-Fit it to the hours left: compulsory/always-asked types and their drills first (e.g. C output and error questions), then ★★★ assignment items, then ★★★ past-paper items, then ★★ (programs/numerical types, difference tables), then uncertain-portion items.
+Fit it to the hours left: Tier 1 types and their drills first, then Tier 2, then Tier 3, then uncertain-portion items. Tiers come from the engine's `ranking.csv`; if the backtest says a simpler order beat it, use that order instead.
