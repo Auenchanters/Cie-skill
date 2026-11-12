@@ -7,11 +7,11 @@ Source: MSRIT (Ramaiah Institute of Technology) first semester, CIE-1, 27–29 O
 | Exam | Method used | Result |
 |---|---|---|
 | Maths 26MAC11 (27 Oct) | Shortlist "most likely paper" from QB + model papers | **1/12** parts exact from the mock; ~9/12 question types covered. The question bank had **5/12 verbatim** (+2 variants), the same rate as the previous year's CIE-1 (5/12). Model papers contributed 1/12. The strongest pick (in 4 sources) did not appear. |
-| Physics 26PYC12 (28 Oct) | Full-bank coverage (all model Qs + all tutorials) | **9/9** parts covered. All 6 theory parts verbatim or near-verbatim; **6/9** repeated last year's CIE-1 almost word for word. All 3 numericals were tutorial templates with **new numbers** (0 verbatim). |
+| Physics 26PYC12 (28 Oct) | Full-bank coverage (all model Qs + all tutorials) | **9/9** parts covered. Corrected against the real paper (Nov 2026): this row first said all 6 theory parts were verbatim or near-verbatim and 6/9 repeated last year's CIE-1 almost word for word, which was slightly generous. 2(a) joins "State and explain Heisenberg's uncertainty principle" (3.5 marks, never mentioned here) to "electron not in nucleus", and the holography part adds "using amplitude division method", which no bank question names. Word for word or nearly from last year's CIE-1: 1(a), 1(b), 3(a), 3(b); 6/9 holds only if the half-repeated 2(a) and the 3(c) template are counted. All 3 numericals were tutorial templates with **new numbers** (0 verbatim). |
 | C 26PSCCS14 (29 Oct) | Full-bank answer book (36 pp), every program and output run with gcc | **9/9** parts on topic. Near-verbatim: 5 (identifier rules + classify; switch calculator; compiler vs interpreter; storage classes; while vs do-while). Same template, new numbers: 2 (evaluate expressions step by step; electricity bill with slabs 200/200/400 instead of the lab's 100/100/200). Partial: 2 (high-level vs machine language existed only as prose, not a difference table; **"find the errors" had 5 snippets, the book had 1 example**). **4/9 parts were ★★** (never asked before: getchar/putchar program, data types, HLL vs MLL, electricity-bill lab). "Structure of a C program", in all 3 past papers, did **not** come. ★★★-only study reaches ~22/30; ★★★ + ★★ reaches 30/30 (by choosing Q3). |
 | Mech 26ESC134 (29 Oct) | Assignment-first bank, class figures, last year's paper solved as "Part 0" | **6/6** parts covered, **all 6 are Assignment-1 questions** (★★★). 2 word for word (role of ME in manufacturing and marine sectors; ferrous vs non-ferrous), 4 reworded (hydro plant; thermal plant + 2 adv/disadv; define lathe + working principle; sketch two lathe operations). Last year's CIE-1: **0/6 verbatim**, 2/6 same topic. Drilling and milling, promoted to ★★★ only because last year asked them: **0 marks**. CNC/3D printing (uncertain portion): not asked. ★★★-only study reaches 30/30. |
 | Kannada Kali 26HSCP16K (28 Oct) | No book was made in this project | Not scored. Format recorded in `msrit-patterns.md`. |
-| ESC133 (IEC) | Full bank built with skill v1 | Not scored yet (paper not shared). |
+| ESC133 (IEC) | Full bank built with skill v1 | Not scored. Not this student's course: their engineering-science course is ESC134 (Mech). |
 | Soft Skills | Quiz + solved past paper, no book | Not scored. Format from last year's paper recorded in `msrit-patterns.md`. |
 
 ## Lessons
@@ -38,3 +38,47 @@ Source: MSRIT (Ramaiah Institute of Technology) first semester, CIE-1, 27–29 O
 20. **Answer book, not reference notes.** The student rejected a reference-style C sheet ("to score full marks, not to gain knowledge") and later the "see A4"-style cross-references in the ESC133 bank. Each block: exam-wording question + marks, then the answer as written, self-contained.
 21. **Assignment questions without class notes are the weak spot.** The mech thermal plant answer came from a standard textbook (not in the notes) and was asked as an 8-marker. Ask for the textbook page early.
 22. **Humanities notes can mis-state the portion and lack application practice** (soft skills: last year asked past the notes' "syllabus ends" line, and framed questions for teachers/administrators, not students).
+
+## Prediction engine: blind backtests (Nov 2026)
+
+The same four CIE-1 2026 papers, run through `scripts/cie.py`. For each, the ranking was built only from material that existed before the exam, frozen with a SHA-256 hash, then scored against the real paper. Source rates for each course came from the other three courses only, so no course was scored with rates learned from its own paper. Papers print 45 marks; a student answers 30. "Best marks" applies the paper's choice rule (any two of three questions; in C, Q1 plus one of Q2/Q3) and counts only parts the material covered.
+
+| Course | Marks the material covered (of 45) | Tier 1 size | Best marks, Tier 1 only | Tier 1+2 | Against simple orders |
+|---|---|---|---|---|---|
+| Physics 26PYC12 | 45 (76% same question, 24% same type) | 25 of 51 types | 30 of 30 | 30 of 30 | beats star rule and bank order, ties document count |
+| Maths 26MAC11 | 45 (44% same question, 56% same type) | 12 of 39 | 18 of 30 | 30 of 30 | beats star rule and bank order, ties document count |
+| C 26PSCCS14 | 42.5 (28% same question, 67% same type) | 13 of 57 | 17.5 of 30 | 27.5 of 30 | ties star rule and bank order, beats document count |
+| Mech 26ESC134 | 41.5 (74% same question, 18% same type) | 17 of 66 | 22.5 of 30 | 30 of 30 | beats all three (area 0.769 vs 0.447, 0.447, 0.530) |
+
+Measured source rates (of the in-portion types a source touched, how many the paper asked), pooled over the four papers; these are the shipped `priors.json`:
+
+| Source | Asked / touched | Per course |
+|---|---|---|
+| Earlier paper of the same test | 15/46 | physics 8/8, C 5/14, maths 1/5, mech 1/19 |
+| Earlier paper of another exam | 12/49 | physics 6/9, maths 3/7, C 3/14, mech 0/19 |
+| Tutorials | 12/33 | physics 3/16, maths 9/17 |
+| Question bank | 19/69 | physics 8/31, maths 11/38 |
+| Model papers | 9/23 | maths |
+| Assignment | 8/24 | mech |
+| Syllabus sheet | 22/114 | physics 9/28, maths 4/15, C 5/32, mech 4/39 |
+| Notes | 2/19 | C 2/11, mech 0/8 |
+| Lab manual | 1/13 | C |
+
+23. **Rank from counted evidence and test the ranking blind before trusting it.** On four real papers the engine's Tier 1+2 held 27.5 to 30 of the 30 marks a student needs, and it beat or tied the old star rule on all four.
+24. **Measure every source per course; the spread between courses is the main finding.** Last year's paper of the same test: 8/8 in physics, 1/19 in mech. Never carry one course's rate to another by assumption.
+25. **Tier 3 is still answered.** Two 5-mark parts were covered but ranked in Tier 3: the C electricity-bill program (a lab program, and no in-portion lab program had been asked in earlier papers) and the maths orthogonal-surfaces question (found only in the question bank).
+26. **What nothing covered was small definition or difference parts.** Mech 3(a) first half, "define a lathe" (3.5 marks: the topic was known, no source asked for a definition), and C 2(a) second half, "high-level vs machine language" (2.5 marks: it existed only as prose). Write a one-line definition for every named machine, law and term, and a difference table for every pair.
+27. **The gap report finds drill shortfalls on its own.** It flagged C "find the errors" with 0 practice items outside papers; the paper asked it as a 5-mark part.
+28. **Print the simple orders next to the ranking, and prefer the simple order when it wins.** With the shipped rates (which include each course's own paper, so this is not a held-out result) the C ranking loses narrowly to the star rule (area 0.648 vs 0.683). Every verdict rests on one paper of 9 to 12 parts: a small sample, to be stated wherever accuracy is claimed.
+29. **A ranking needs evidence to rank.** Backtests on older papers (physics CIE-1 2025, mech CIE-1 2022) had almost no dated evidence before them, and there the simple orders did as well or better.
+30. **Score from the paper itself, not from memory of it.** The physics row above was generous until the real paper was read (the HUP statement half of 2(a); "amplitude division" in the holography part). The real physics CIE-1 2025 paper, found on disk later, confirms the 2025 table.
+31. **Tied types are equal.** Many types tie on score; a tier never splits a tie, and the order inside a tie means nothing. A paper sat in the same session is never used as evidence. A course's own scorecards (`--history`) feed its next ranking, which matters for CIE-2, where no earlier CIE-2 paper exists.
+32. **No tool predicts exact questions.** The one public tool with a frozen, measured test (exam-paper-predictor, CBSE Class 12 Maths 2026) had its tuned method score 32.5% where plain past-paper frequency would have scored 43.3%; its ranked study list held 90.8% of the marks. Vendor accuracy claims (81 to 95%) define nothing and are unverified. Hence coverage first, simple orders always printed, and the simple order used when it wins.
+
+## The college paper archive (12 Nov 2026)
+
+The student obtained the MSRIT library archive of semester-end (SEE) papers: about 14,900 paper files, 33 exam sessions from January 2014 to mid-2026, all branches; no CIE papers. 780 are first-year papers, each classified by subject and by how much of it falls inside the 2026 syllabus (index kept locally, not in the skill). Details per course are in `msrit-patterns.md`.
+
+33. **Ask for last year's paper with the same course code first.** Last year's batch sat the same courses under the prefix 25 (real SEE papers of February 2026, and April 2026 make-ups). Older papers match less the further back they go.
+34. **Older-scheme papers are evidence only for the units they share.** Mark their other parts out of portion (older physics papers share three of five units; older C papers spend about a fifth on topics no longer taught).
+35. **A folder name or course code is not proof of the course.** Six papers filed as ESC135 were "Introduction to C Programming", and HSCP15 meant a different course (Communicative English) in an older scheme. Classify by the questions.

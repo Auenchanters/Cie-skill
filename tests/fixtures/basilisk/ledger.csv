@@ -1,0 +1,11 @@
+id,doc,source_type,exam_kind,session,q,part,marks,unit,topic,qtype,format,portion,same_as,text_quality,text
+QB-A,QB,qb,,,,,,1,gaze,gaze-theory,theory,,,,Explain why the gaze of a basilisk turns onlookers to stone.
+QB-B,QB,qb,,,,,,1,venom,venom-numerical,numerical,,,,A basilisk injects 4 ml of venom per bite. How many bites empty a 60 ml gland?
+QB-C,QB,qb,,,,,,2,moult,moult-theory,theory,,,,Describe the moulting cycle of a young basilisk.
+QB-D,QB,qb,,,,,,2,diet,diet-theory,theory,,,,List the foods a captive basilisk will accept.
+CIE1-2024-1,CIE1-2024,paper,CIE1,2024-10,1,,10,1,egg,egg-theory,theory,,,,Explain how a basilisk egg is hatched under a toad.
+CIE1-2024-2,CIE1-2024,paper,CIE1,2024-10,2,,10,2,lair,lair-theory,theory,,,,Describe a typical basilisk lair.
+CIE1-2024-3,CIE1-2024,paper,CIE1,2024-10,3,,10,2,mirror,mirror-theory,theory,,,,Why do mirrors protect travellers from a basilisk?
+CIE1-2025-1,CIE1-2025,paper,CIE1,2025-10,1,,10,1,gaze,gaze-theory,theory,,,,Explain why the gaze of a basilisk turns onlookers to stone.
+CIE1-2025-2,CIE1-2025,paper,CIE1,2025-10,2,,10,1,venom,venom-numerical,numerical,,,,A basilisk injects 5 ml of venom per bite. How many bites empty a 75 ml gland?
+CIE1-2025-3,CIE1-2025,paper,CIE1,2025-10,3,,10,2,song,song-theory,theory,,,,Write a short note on the hissing song of a basilisk.
