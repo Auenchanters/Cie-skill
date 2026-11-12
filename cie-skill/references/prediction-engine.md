@@ -109,6 +109,8 @@ Two effects to know: rows dated after the target session are never used, and a p
 
 Relative to the exam you are preparing for, from the official portion sheet. `out` types are excluded from the ranking and listed separately; `uncertain` types are ranked and flagged, and the book still answers them under the "uncertain portion" label. Mark past-paper rows too: an old paper's part on a topic now out of portion is `out`. When the target moves to the next test (CIE-1 to CIE-2), mark the rows again for the new portion.
 
+The engine reads only the `portion` column. To keep two targets in one ledger (a CIE and the semester-end exam, whose portion is the whole syllabus), add an extra column such as `portion_see`, and before ranking for the SEE make a copy of the ledger with `portion` taken from it, next to a second course file whose target is the SEE and whose choice rule has one group per unit.
+
 ### `same_as`
 
 Set it when two rows are the same question in different words, so the student would write the same answer: the pairs you accept from `review_pairs.csv`, and paper parts that are plainly a bank question reworded. Do not use it for "same method, different question"; that is what a shared `qtype` is for. It only adds links: it cannot undo a link the matcher made.

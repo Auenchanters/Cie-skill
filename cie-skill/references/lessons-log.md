@@ -82,3 +82,24 @@ The student obtained the MSRIT library archive of semester-end (SEE) papers: abo
 33. **Ask for last year's paper with the same course code first.** Last year's batch sat the same courses under the prefix 25 (real SEE papers of February 2026, and April 2026 make-ups). Older papers match less the further back they go.
 34. **Older-scheme papers are evidence only for the units they share.** Mark their other parts out of portion (older physics papers share three of five units; older C papers spend about a fifth on topics no longer taught).
 35. **A folder name or course code is not proof of the course.** Six papers filed as ESC135 were "Introduction to C Programming", and HSCP15 meant a different course (Communicative English) in an older scheme. Classify by the questions.
+
+## Semester-end papers: blind backtests (13 Nov 2026)
+
+23 real SEE papers from the archive (2023 to 2026) went into the four ledgers. Last year's February 2026 paper of each course was held out and scored against a ranking built only from material dated before it. SEE papers print 200 marks in ten questions, two per unit; a student answers one full question from each unit, 100 marks. "Best marks" applies that rule and counts only parts the material covered. Tiers are large here: Tier 1 is about a third of all types.
+
+| Course | Marks the material covered (of 200) | Best marks, everything | Tier 1 only | Tier 1+2 | Against simple orders |
+|---|---|---|---|---|---|
+| Mech 25ESC134 | 181 | 95 of 100 | 61 | 88 | beats star rule and bank order, ties document count |
+| C 25PSCCS14 | 164 | 96 of 100 | 55 | 80 | beats star rule and bank order, loses to document count (area 0.540 vs 0.576) |
+| Physics 25PYC12 | 157 | 91 of 100 | 56 | 68 | ties star rule and document count, beats bank order |
+| Maths 25MAC11 | 40 | 26 of 100 | 18 | 24 | ties all three |
+
+Read with care: the physics and mech labellers saw the extracted text of their February 2026 paper before the type list was frozen (they report taking the stricter label where it mattered), so those two rows are likely slightly optimistic. C and maths were labelled clean. One paper per course is a small sample.
+
+36. **Past papers of the same course are the strongest SEE evidence.** With three to five earlier papers of the same course, material from before the exam reached 91 to 96 of 100 marks (physics, C, mech).
+37. **The first paper of a new syllabus cannot be predicted.** Maths February 2026 introduced three new units and this term's question bank did not exist yet: 26 of 100. Two months later the April 2026 make-up, with the February paper as evidence, was 86% covered and Tier 1+2 reached 94 of 100. When a syllabus is new, say so and lean on the bank and the syllabus, not on old papers.
+38. **For an SEE, counting past papers is as good as the ranking.** The plain document count tied or beat the engine's order in three of four courses. Where several past papers of the same course exist, use the count order when the backtest says it wins.
+39. **Tier 1 is not enough for an SEE.** Tier 1 alone reached 55 to 61 of 100; Tier 1+2 reached 68 to 88. Plan the book and the study order through Tier 2 at least.
+40. **Adding evidence can change an earlier verdict.** With the SEE papers in the ledger, the C CIE-1 2026 ranking loses narrowly to the star rule (area 0.689 vs 0.733); coverage is unchanged at 42.5 of 45. Re-run the backtest whenever the ledger grows, and report the verdict as it stands.
+41. **Do not let the labeller see the held-out paper.** Freeze the type list in writing before the held-out paper is opened in any form, including its extracted text, and disclose it when that rule was broken.
+42. **A reconstruction from tags is right but thin.** The old answer book's "asked in SEE 2026" tags matched the real papers in every part they named (physics 12 of 12, maths 7 of 7, C all of Q1 to Q4) but covered only 80 of each paper's 200 marks.
