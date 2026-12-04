@@ -22,5 +22,12 @@
 - When generating LaTeX from Python, use `r"..."` (double-quoted raw strings) for any text containing `''` closing quotes.
 - Compile twice; then run `scripts/check_pdf.sh main.pdf` and look at the montages.
 
+## Local Windows build (no LaTeX, no poppler, no gcc)
+- **PDF:** write the book as HTML (CSS `@page`, `break-before: page` per section; maths as MathML, which Edge renders) and print it with Edge headless: `msedge.exe --headless=new --disable-gpu --no-pdf-header-footer --user-data-dir=<folder> --print-to-pdf=<out.pdf> file:///<path>/book.html`. Without `--user-data-dir` it can fail silently.
+- **Page images** (visual QA, and reading scanned PDFs): PyMuPDF, `page.get_pixmap(dpi=75).save("pgNN.png")`.
+- **C:** clang (`C:\Program Files\LLVM\bin\clang.exe`) targets MSVC, so `long` is 4 bytes. Recent clang makes `a < b < c` and pointer-type mismatches errors: add `-Wno-error=parentheses -Wno-error=incompatible-pointer-types -D_CRT_SECURE_NO_WARNINGS` to compile exam snippets as gcc would, and still answer by the textbook rule.
+- **Old Word `.doc`** without LibreOffice: read the text with Word over COM, or pull printable byte runs out of the file with Python.
+- Bash heredocs on Windows mangle backslashes inside Python strings (`\n`, `\b`): write scripts with an editor tool instead.
+
 ## Delivery
-Copy to /mnt/user-data/outputs/ and call present_files as soon as the first clean build exists; refine afterwards.
+Copy to /mnt/user-data/outputs/ and call present_files as soon as the first clean build exists; refine afterwards. In a local session without tool-call limits, check every page first (lessons-log 48).

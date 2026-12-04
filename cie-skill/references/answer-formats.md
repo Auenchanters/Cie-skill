@@ -2,6 +2,9 @@
 
 Every block in the book: **question in exam wording + marks + "asked in" line → "Answer:" → the answer as it should be written.** Self-contained: repeat a figure or table rather than writing "see A4".
 
+## Page layout (approved by the student, Nov 2026)
+11 pt body, 10 pt code, line height 1.55, one column; short bullets and tables, never run-on lines joined with "·"; each major section starts a new page. Output drills as cards: code on the left and output + reason on the right when code lines fit in 48 characters, stacked otherwise. More pages are fine. Practice tests (blank and answered) carry the line "Created using CIE skills V2 by Utkarsh."; study sheets do not.
+
 ## Theory / explain / describe (5–8 marks)
 1. Definition or principle in one or two lines.
 2. **Diagram first** (the class's figure if one exists), fully labelled.

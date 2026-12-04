@@ -103,3 +103,14 @@ Read with care: the physics and mech labellers saw the extracted text of their F
 40. **Adding evidence can change an earlier verdict.** With the SEE papers in the ledger, the C CIE-1 2026 ranking loses narrowly to the star rule (area 0.689 vs 0.733); coverage is unchanged at 42.5 of 45. Re-run the backtest whenever the ledger grows, and report the verdict as it stands.
 41. **Do not let the labeller see the held-out paper.** Freeze the type list in writing before the held-out paper is opened in any form, including its extracted text, and disclose it when that rule was broken.
 42. **A reconstruction from tags is right but thin.** The old answer book's "asked in SEE 2026" tags matched the real papers in every part they named (physics 12 of 12, maths 7 of 7, C all of Q1 to Q4) but covered only 80 of each paper's 200 marks.
+
+## C Quiz-1 and CIE-2 sheets (22–30 Nov 2026)
+
+Built locally on Windows without LaTeX (HTML printed to PDF, see `tooling.md`): a 59-page Quiz-1 sheet with 135 compiled drills plus a practice test, and a 108-page CIE-2 sheet with 140 compiled drills and programs. Neither is scored yet: the real Quiz-1 paper has not been received, and CIE-2 is on 7–9 Dec 2026.
+
+43. **Check whether two files are the same exam.** The department's "CIE-2 JAN 2025" scheme and the C paper dated 19 Jan 2026 are one paper (files name the batch, not the sitting). Counting both doubles that paper's weight in a document count.
+44. **Last year's paper can be half outside this year's portion.** The 2026 C CIE-2 portion stops at "What does main() return?" (Schildt Ch6), so the structure, union, enum and malloc parts of last year's CIE-2 were out. Label portion per part, answer out-of-portion parts briefly in a labelled appendix, and never let them set the order.
+45. **With no earlier paper of the same portion, skip the backtest and say so.** Nothing could be held out for C CIE-2 2026, so the sheet was ordered by past-paper document count (lesson 38), stated on its first page.
+46. **Answer schemes have errors too.** The C CIE-2 scheme had `float *ptr1 = &arr` (type mismatch) and `%d` for `strlen` and pointer differences; a class deck and the September 2026 SEE scheme both explained `*p++` wrongly; decks printed addresses with `%d` or `%u` and used `void main()`. Check every class source, the scheme included, and collect corrections in one errata box.
+47. **Layout decides whether the sheet gets studied.** The student rejected a dense first C sheet (small type, run-on lines joined with "·") and approved the layout in `answer-formats.md` ("Page layout"). More pages are fine.
+48. **Without a tool-call limit, polish before delivering.** Lesson 12 came from a sandbox that cut builds off. In a local session the student preferred one polished delivery, every page checked, over an early draft, as long as the visible progress list kept moving.

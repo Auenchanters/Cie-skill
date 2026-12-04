@@ -135,7 +135,7 @@ Examiners mark against their own textbook and notes, so:
 - Say where an answer is from standard knowledge rather than the student's notes.
 
 ### Step 10: Write and deliver the answer book
-Use `assets/template.tex` and its `qa` box. The student rejected reference-style notes ("I'm studying to score full marks, not to gain knowledge") and cross-references ("see A4"), so every block is:
+Use `assets/template.tex` and its `qa` box (no LaTeX on the machine: write HTML and print it with Edge, `references/tooling.md`; page layout in `references/answer-formats.md`). The student rejected reference-style notes ("I'm studying to score full marks, not to gain knowledge") and cross-references ("see A4"), so every block is:
 1. The question **in exam wording**, with its marks, its tier (`\tier{1}`), the uncertain-portion tag (`\unc{}`) if it applies, and a grey line with its evidence.
 2. **"Answer:"** followed by the answer exactly as it should be written in the exam: diagram, labelled parts, working, table, program, real output, boxed final answer.
 3. **Self-contained**: repeat a figure or table rather than pointing to another block.
