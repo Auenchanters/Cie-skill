@@ -3,7 +3,13 @@
 Every block in the book: **question in exam wording + marks + "asked in" line → "Answer:" → the answer as it should be written.** Self-contained: repeat a figure or table rather than writing "see A4".
 
 ## Page layout (approved by the student, Nov 2026)
-11 pt body, 10 pt code, line height 1.55, one column; short bullets and tables, never run-on lines joined with "·"; each major section starts a new page. Output drills as cards: code on the left and output + reason on the right when code lines fit in 48 characters, stacked otherwise. More pages are fine. Practice tests (blank and answered) carry the line "Created using CIE skills V2 by Utkarsh."; study sheets do not.
+11 pt body, 10 pt code, line height 1.55, one column; short bullets and tables, never run-on lines joined with "·"; each major section starts a new page. Output drills as cards: code on the left and output + reason on the right when code lines fit in 48 characters, stacked otherwise. More pages are fine. The Cheat Sheet (and practice tests, if asked for) carry the line "Created using CIE skills V2 by Utkarsh."; the Final Sheet does not.
+
+## Cheat Sheet (second document per subject, from CIE-2 Dec 2026)
+- Every likely question, ranked ★★★★ (near-certain) at the top down to ★ (least likely), with a one-line "why" (its evidence), then **the full answer**: the same answer the Final Sheet gives, in the formats on this page (diagram, steps, table, program with real output, boxed result).
+- **No pointers to the Final Sheet.** Not "Full answer: §x.y", not "see Final Sheet", not "explained in the full document", not a 1–3 line key ending in "...". If an answer is worth listing, it is worth writing out in full here.
+- Length follows the answers; more pages are fine. Same page layout as below. It carries the credit line "Created using CIE skills V2 by Utkarsh."
+- Before delivering, search the PDF text for `§`, `Final Sheet`, `full document`, `see ` and `...`; each hit is a missing answer.
 
 ## Theory / explain / describe (5–8 marks)
 1. Definition or principle in one or two lines.

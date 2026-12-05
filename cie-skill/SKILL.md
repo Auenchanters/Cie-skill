@@ -120,7 +120,9 @@ For numericals, solve one of each type fully and give final answers for its twin
 
 ### Step 8: Align with what the class was taught
 Examiners mark against their own textbook and notes, so:
-- **Use the class's diagrams.** Extract figures from the teacher's docx/PDF notes and embed them next to the matching answer (see `references/tooling.md`). Only draw your own schematic when the notes have none, and label it as such.
+- **Sources in this order, for answers and diagrams alike:** (1) the class notes and the teacher's material (notes, slides, handouts, lab manual, photos the student sent); (2) the prescribed textbook and other material the student sent; (3) the internet, last, only for what (1) and (2) do not have. Mark any answer or figure taken from outside the student's material with its source.
+- **Diagrams come from the class notes.** Crop the figure from the notes and embed it next to the matching answer (see `references/tooling.md`). If it must be redrawn (a blurry photo), the redraw matches the class figure: same parts, labels, symbols, axes, orientation and values. Never a generic or invented figure. Only when the notes have no figure, use the textbook's; only when neither has one, an internet figure or your own schematic, labelled as such.
+- **Double-check every diagram before delivery.** Put each one next to its class-notes source and confirm labels, values, arrows and shape match, and that it is the figure for this question. Keep a list: diagram → source file and page → checked. Fix or replace any that differ.
 - **Match the textbook's classifications, formulas and wording.** When your version differs from the textbook, the textbook wins.
 - **Check the class material for errors** and correct them visibly (e.g. a slide saying metals form anions).
 - **Flag assignment questions the notes don't cover** (mech: the thermal plant came as an 8-marker and its answer was from a standard textbook, not the class notes). Ask the student early for the textbook page or slides for those.
@@ -149,7 +151,9 @@ Structure:
 
 Answer patterns per question type are in `references/answer-formats.md`.
 
-**Visual QA is mandatory:** run `scripts/check_pdf.sh main.tex` and look at every page montage. Fix overlapping labels, clipped figures, overfull boxes, and bitmap (Type 3) fonts.
+**Two documents per subject** (the student's format since CIE-2, Dec 2026): the Final Sheet above, and a Cheat Sheet that ranks the questions from ★★★★ (near-certain) to ★ (least likely). **The Cheat Sheet is self-contained: every question in it carries its full answer, written as it should be written for full marks.** Never write "Full answer: §x.y", "see the Final Sheet", "explained in the full document" or a key cut off with "...". The student rejected that because it means jumping between two documents. Repeat the answer in both documents; the page count follows the answers. Details: `answer-formats.md`, "Cheat Sheet".
+
+**Visual QA is mandatory:** run `scripts/check_pdf.sh main.tex` and look at every page montage. Fix overlapping labels, clipped figures, overfull boxes, and bitmap (Type 3) fonts. In a local session, do it the way `references/tooling.md` ("Context budget") says: page images fill the context window fast.
 
 **Deliver early, with the course folder.** Copy the PDF to `/mnt/user-data/outputs/` and call `present_files` as soon as it compiles cleanly, then refine; long builds can hit tool-call limits before delivery. Every delivery also includes the course folder, zipped next to the PDF (`python -m zipfile -c course.zip course`): `ledger.csv`, `course.json`, the frozen `ranking.csv` with its `.freeze.json`, and `history.jsonl` when it exists. Tell the student to keep it and send it back for the next test or the scoring; this sandbox forgets everything between chats.
 

@@ -29,5 +29,16 @@
 - **Old Word `.doc`** without LibreOffice: read the text with Word over COM, or pull printable byte runs out of the file with Python.
 - Bash heredocs on Windows mangle backslashes inside Python strings (`\n`, `\b`): write scripts with an editor tool instead.
 
+## Context budget (local sessions)
+Measured on the five CIE-2 builds (3–4 Dec 2026, Opus, 400K-token window that auto-compacts at 92%): every subject session filled the window and auto-compacted, the C session three times. Of what went in, page images were 20–40% (82 images = 212K tokens in one session), Claude's own file writing and thinking 35–45%, command output 10–25%. An image costs about width × height / 750 tokens: a 2000 × 1400 px page is ~3,700 tokens, a 600 × 850 px page ~700. Every later call re-reads the whole context, so a full context also burns the 5-hour limit (one session re-read 36M tokens over 158 calls) and slows each step. Quality stays the same with these rules:
+- **Visual QA in a subagent.** It opens the page images and returns text only: page number, defect, location, and "pages checked: N of N". The images never enter the main session, which only reads the verdict and fixes.
+- **Low resolution first.** Render QA pages at 60–75 dpi, or as 3 × 4 montages (~300 tokens a page), for layout. Crop the suspect area at full dpi only when a defect is suspected.
+- **Check text with code, not eyes.** PyMuPDF `get_text()` for page count, empty pages, leftover pointers (`§`, `see `, `...`), wrong or missing numbers and text past the margins. Look at images only for what code cannot judge (overlaps, clipped figures, layout).
+- **Re-view only what changed.** After a fix, render and check the pages that changed, not the whole book.
+- **Read each scan once.** Transcribe photos and scanned PDFs (in a subagent) to `data/<course>/sources/<name>.md`; later steps and later sessions read the text, not the images.
+- **Write in pieces.** Keep content in several files under ~30K characters and change them with Edit. A Write puts the whole file in the context again: rewriting a 135K-character file costs ~35K tokens each time.
+- **Short command output.** Print counts and failures (e.g. "140 compiled, 0 failed"), never full logs or whole files.
+- **Hand off early.** At ~50% context, update the handoff and continue in a fresh session from it, instead of running into auto-compaction (which loses detail and costs one full-context call).
+
 ## Delivery
 Copy to /mnt/user-data/outputs/ and call present_files as soon as the first clean build exists; refine afterwards. In a local session without tool-call limits, check every page first (lessons-log 48).
