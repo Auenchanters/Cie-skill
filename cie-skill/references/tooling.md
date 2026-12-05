@@ -23,7 +23,7 @@
 - Compile twice; then run `scripts/check_pdf.sh main.pdf` and look at the montages.
 
 ## Local Windows build (no LaTeX, no poppler, no gcc)
-- **PDF:** write the book as HTML (CSS `@page`, `break-before: page` per section; maths as MathML, which Edge renders) and print it with Edge headless: `msedge.exe --headless=new --disable-gpu --no-pdf-header-footer --user-data-dir=<folder> --print-to-pdf=<out.pdf> file:///<path>/book.html`. Without `--user-data-dir` it can fail silently.
+- **PDF:** write the book as HTML (CSS `@page`; no forced page break per section, see `answer-formats.md` "Page layout"; maths as MathML, which Edge renders) and print it with Edge headless: `msedge.exe --headless=new --disable-gpu --no-pdf-header-footer --user-data-dir=<folder> --print-to-pdf=<out.pdf> file:///<path>/book.html`. Without `--user-data-dir` it can fail silently.
 - **Page images** (visual QA, and reading scanned PDFs): PyMuPDF, `page.get_pixmap(dpi=75).save("pgNN.png")`.
 - **C:** clang (`C:\Program Files\LLVM\bin\clang.exe`) targets MSVC, so `long` is 4 bytes. Recent clang makes `a < b < c` and pointer-type mismatches errors: add `-Wno-error=parentheses -Wno-error=incompatible-pointer-types -D_CRT_SECURE_NO_WARNINGS` to compile exam snippets as gcc would, and still answer by the textbook rule.
 - **Old Word `.doc`** without LibreOffice: read the text with Word over COM, or pull printable byte runs out of the file with Python.

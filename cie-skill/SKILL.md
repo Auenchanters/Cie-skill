@@ -151,7 +151,9 @@ Structure:
 
 Answer patterns per question type are in `references/answer-formats.md`.
 
-**Two documents per subject** (the student's format since CIE-2, Dec 2026): the Final Sheet above, and a Cheat Sheet that ranks the questions from ★★★★ (near-certain) to ★ (least likely). **The Cheat Sheet is self-contained: every question in it carries its full answer, written as it should be written for full marks.** Never write "Full answer: §x.y", "see the Final Sheet", "explained in the full document" or a key cut off with "...". The student rejected that because it means jumping between two documents. Repeat the answer in both documents; the page count follows the answers. Details: `answer-formats.md`, "Cheat Sheet".
+**Two documents per subject** (the student's format since CIE-2, Dec 2026): the Final Sheet above, and a Cheat Sheet that ranks the questions from ★★★★ (near-certain) to ★ (least likely). **The Cheat Sheet is self-contained: every question in it carries its full answer, written as it should be written for full marks.** Never write "Full answer: §x.y", "see the Final Sheet", "explained in the full document" or a key cut off with "...". The student rejected that because it means jumping between two documents. Repeat the answer in both documents. Details: `answer-formats.md`, "Cheat Sheet".
+
+**Concise, point to point, within budget** (the student's rule after the CIE-2 books ran to 45–144 pages): question, then the answer in numbered points sized to the marks; no introductions or extra theory; Final Sheet ≤ 30 pages and Cheat Sheet ≤ 15 pages per subject; dense, clean layout with small diagrams and one plain box per question. Measure pages and words per page before delivering. Rules: `answer-formats.md`, "Length" and "Page layout".
 
 **Visual QA is mandatory:** run `scripts/check_pdf.sh main.tex` and look at every page montage. Fix overlapping labels, clipped figures, overfull boxes, and bitmap (Type 3) fonts. In a local session, do it the way `references/tooling.md` ("Context budget") says: page images fill the context window fast.
 
