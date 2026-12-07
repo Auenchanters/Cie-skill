@@ -196,8 +196,8 @@ def _part(q, marks, level, typ):
 
 
 def test_attainable_compulsory_plus_best_of():
-    parts = [_part("1", 10, "exact", "a"), _part("1", 5, "miss", "x"), _part("2", 5, "type", "b"),
-             _part("2", 10, "topic", "y"), _part("3", 12, "exact", "c"), _part("3", 3, "miss", "z")]
+    parts = [_part("1", 10, "verbatim", "a"), _part("1", 5, "miss", "x"), _part("2", 5, "type", "b"),
+             _part("2", 10, "topic", "y"), _part("3", 12, "reworded", "c"), _part("3", 3, "miss", "z")]
     rule = [{"compulsory": ["1"], "choose": 1, "from": ["2", "3"]}]
     m = cie.evaluate(parts, rule, cie.rule_problem(rule, {"1", "2", "3"}), {"v2": ["a", "b", "c"]}, 1, 2)
     assert m["attainable"] == {"tier1": 10, "tier12": 15, "all": 22, "max": 30, "note": ""}
@@ -218,8 +218,8 @@ def test_choice_rule_with_one_group_per_unit(tmp_path):
     assert cie.rule_text(rules) == "best 1 of Q1, Q2; best 1 of Q3, Q4"
     assert cie.rule_text(cie.choice_rule({"compulsory": ["1"], "choose": 1, "from": ["2", "3"]})) == \
         "Q1 compulsory + best 1 of Q2, Q3"
-    parts = [_part("1", 12, "exact", "a"), _part("1", 8, "miss", "x"), _part("2", 18, "type", "b"),
-             _part("2", 2, "miss", "y"), _part("3", 5, "exact", "c"), _part("3", 15, "miss", "z"),
+    parts = [_part("1", 12, "verbatim", "a"), _part("1", 8, "miss", "x"), _part("2", 18, "type", "b"),
+             _part("2", 2, "miss", "y"), _part("3", 5, "new-numbers", "c"), _part("3", 15, "miss", "z"),
              _part("4", 20, "miss", "w")]
     qs = {"1", "2", "3", "4"}
     m = cie.evaluate(parts, rules, cie.rule_problem(rules, qs), {"v2": ["a", "b", "c"]}, 1, 2)
@@ -328,10 +328,10 @@ def test_backtest_hit_levels(bt2025):
     rep = read_json(bt2025 / "backtest.json")
     got = [(p["q"], p["part"], p["level"], p["matched"], p["type"], p["tier"]) for p in rep["parts"]]
     assert got == [
-        ("1", "a", "exact", "CIE1-2024-1b", "wing-lift-numerical", 1),           # template of TUT-1 and 2024-1b
-        ("1", "b", "exact", "QB-06", "flame-colour-differentiate", 3),           # verbatim QB-06
+        ("1", "a", "new-numbers", "CIE1-2024-1b", "wing-lift-numerical", 1),     # template of TUT-1 and 2024-1b
+        ("1", "b", "verbatim", "QB-06", "flame-colour-differentiate", 3),        # verbatim QB-06
         ("2", "a", "type", "QB-02", "scale-armour-layers", 1),                   # same qtype, new wording
-        ("2", "b", "exact", "CIE1-2024-3b", "roar-decibel-numerical", 1),        # template of TUT-3 and 2024-3b
+        ("2", "b", "new-numbers", "CIE1-2024-3b", "roar-decibel-numerical", 1),  # template of TUT-3 and 2024-3b
         ("3", "a", "topic", "QB-01", "flame-temperature-numerical", None),       # topic 'flame' known only
         ("3", "b", "miss", "", "tail-balance-theory", None)]
 
@@ -389,7 +389,8 @@ def test_backtest_metrics_and_baselines(bt2025):
     assert m["coverage_all"] == pytest.approx(30 / 45)      # 1a 10 + 1b 5 + 2a 10 + 2b 5
     assert m["coverage_t1"] == pytest.approx(25 / 45)
     assert m["coverage_t12"] == pytest.approx(25 / 45)      # 1b (flame-colour) sits in the Tier 3 block
-    assert (m["exact_share"], m["type_share"]) == pytest.approx((20 / 45, 10 / 45))
+    assert (m["verbatim_share"], m["reworded_share"], m["new_numbers_share"], m["type_share"]) == \
+        pytest.approx((5 / 45, 0.0, 15 / 45, 10 / 45))
     assert (m["topic_only_share"], m["miss_share"]) == pytest.approx((10 / 45, 5 / 45))
     assert m["attainable"] == {"tier1": 25, "tier12": 25, "all": 30, "max": 30, "note": ""}  # best 2 of 3 x 15
     meth = m["methods"]
@@ -612,9 +613,9 @@ def test_score_real_paper(dragon, ranked, tmp_path):
     assert run(*args) == 0
     rep = read_json(out / "scorecard.json")
     assert [(p["id"], p["level"], p["matched"], p["tier"]) for p in rep["parts"]] == [
-        ("CIE1-2026-1a", "exact", "ASG1-1", 1), ("CIE1-2026-1b", "exact", "ASG1-2", 1),
-        ("CIE1-2026-2a", "type", "ASG1-3", 2), ("CIE1-2026-2b", "exact", "CIE1-2024-1b", 1),
-        ("CIE1-2026-3a", "exact", "QB-04", 3), ("CIE1-2026-3b", "topic", "QB-03", None)]
+        ("CIE1-2026-1a", "verbatim", "ASG1-1", 1), ("CIE1-2026-1b", "new-numbers", "ASG1-2", 1),
+        ("CIE1-2026-2a", "type", "ASG1-3", 2), ("CIE1-2026-2b", "new-numbers", "CIE1-2024-1b", 1),
+        ("CIE1-2026-3a", "verbatim", "QB-04", 3), ("CIE1-2026-3b", "topic", "QB-03", None)]
     m = rep["metrics"]["all"]
     assert (m["coverage_all"], m["coverage_t1"], m["coverage_t12"]) == \
         pytest.approx((40 / 45, 20 / 45, 30 / 45))
@@ -744,3 +745,72 @@ def test_outputs_are_deterministic(dragon, tmp_path):
                    "CIE1-2025", "--out", tmp_path / d) == 0
     for name in ("ranking.csv", "backtest.json", "backtest.md"):
         assert (tmp_path / "a" / name).read_bytes() == (tmp_path / "b" / name).read_bytes()
+
+
+def test_score_six_hit_levels_and_template_not_verbatim(tmp_path):
+    """Covers verbatim, reworded, new-numbers (both template and same-qtype numerical), type, topic, miss."""
+    rows = [
+        {"id": "QB-1", "doc": "QB", "source_type": "qb", "exam_kind": "", "session": "2026-09", "q": "", "part": "",
+         "marks": "", "unit": "I", "topic": "curv", "qtype": "orth-proof", "format": "derivation", "portion": "in",
+         "same_as": "", "text": "Prove that cylindrical coordinate system is orthogonal."},
+        {"id": "QB-2", "doc": "QB", "source_type": "qb", "exam_kind": "", "session": "2026-09", "q": "", "part": "",
+         "marks": "", "unit": "I", "topic": "rank", "qtype": "row-ops-def", "format": "theory", "portion": "in",
+         "same_as": "", "text": "Write any three row transformations of a matrix."},
+        {"id": "QB-3", "doc": "QB", "source_type": "qb", "exam_kind": "", "session": "2026-09", "q": "", "part": "",
+         "marks": "", "unit": "I", "topic": "eig", "qtype": "eig-tri", "format": "numerical", "portion": "in",
+         "same_as": "", "text": "If A = [[1, 2, 3], [0, 2, 5], [0, 0, 3]] then find eigenvalues of A^-1."},
+        {"id": "QB-4", "doc": "QB", "source_type": "qb", "exam_kind": "", "session": "2026-09", "q": "", "part": "",
+         "marks": "", "unit": "I", "topic": "ode", "qtype": "ode-solve", "format": "numerical", "portion": "in",
+         "same_as": "", "text": "Solve y1' = y1 + y2, y2' = 4y1 - 2y2 with y1(0) = 1, y2(0) = 6 by matrix method."},
+        {"id": "QB-5", "doc": "QB", "source_type": "qb", "exam_kind": "", "session": "2026-09", "q": "", "part": "",
+         "marks": "", "unit": "I", "topic": "curv", "qtype": "cyl-vec", "format": "numerical", "portion": "in",
+         "same_as": "", "text": "Express the vector A = z i - 2x j + y k in cylindrical coordinates."},
+        {"id": "QB-6", "doc": "QB", "source_type": "qb", "exam_kind": "", "session": "2026-09", "q": "", "part": "",
+         "marks": "", "unit": "I", "topic": "rank", "qtype": "echelon-def", "format": "theory", "portion": "in",
+         "same_as": "", "text": "Define row echelon form of a matrix and give two properties."},
+        # Scored paper with one of every hit level (plus both verbatim paths and both new-numbers paths)
+        {"id": "P-1a", "doc": "CIE2-2026", "source_type": "paper", "exam_kind": "CIE2", "session": "2026-12", "q": "1",
+         "part": "a", "marks": "5", "unit": "I", "topic": "curv", "qtype": "orth-proof", "format": "derivation",
+         "portion": "in", "same_as": "QB-1", "text": "Prove that cylindrical coordinate system is orthogonal."},
+        {"id": "P-1b", "doc": "CIE2-2026", "source_type": "paper", "exam_kind": "CIE2", "session": "2026-12", "q": "1",
+         "part": "b", "marks": "5", "unit": "I", "topic": "curv", "qtype": "cyl-vec", "format": "numerical",
+         "portion": "in", "same_as": "QB-5", "text": "Represent F = z i - 2x j + y k in cylindrical coordinates."},
+        {"id": "P-1c", "doc": "CIE2-2026", "source_type": "paper", "exam_kind": "CIE2", "session": "2026-12", "q": "1",
+         "part": "c", "marks": "2", "unit": "I", "topic": "rank", "qtype": "row-ops-def", "format": "theory",
+         "portion": "in", "same_as": "QB-2", "text": "Write Elementary row transformations of a matrix."},
+        {"id": "P-2a", "doc": "CIE2-2026", "source_type": "paper", "exam_kind": "CIE2", "session": "2026-12", "q": "2",
+         "part": "a", "marks": "2", "unit": "I", "topic": "eig", "qtype": "eig-tri", "format": "numerical",
+         "portion": "in", "same_as": "",
+         "text": "If A = [[3, 2, 1], [0, 5, 6], [0, 0, -4]] then find Eigenvalues of A^2 & A^-1."},
+        {"id": "P-2b", "doc": "CIE2-2026", "source_type": "paper", "exam_kind": "CIE2", "session": "2026-12", "q": "2",
+         "part": "b", "marks": "5", "unit": "I", "topic": "ode", "qtype": "ode-solve", "format": "numerical",
+         "portion": "in", "same_as": "",
+         "text": "Solve x1' = x1 + 4x2, x2' = 2x1 + 3x2; x1(0) = 0, x2(0) = -1 using matrix method."},
+        {"id": "P-2c", "doc": "CIE2-2026", "source_type": "paper", "exam_kind": "CIE2", "session": "2026-12", "q": "2",
+         "part": "c", "marks": "3", "unit": "I", "topic": "rank", "qtype": "echelon-def", "format": "theory",
+         "portion": "in", "same_as": "", "text": "List the conditions for a matrix to be in echelon form."},
+        {"id": "P-3a", "doc": "CIE2-2026", "source_type": "paper", "exam_kind": "CIE2", "session": "2026-12", "q": "3",
+         "part": "a", "marks": "2", "unit": "I", "topic": "eig", "qtype": "eig-reverse-transpose", "format": "numerical",
+         "portion": "in", "same_as": "",
+         "text": "If 1, 64, 125 are eigenvalues of A^3 then find eigenvalues of A^T."},
+        {"id": "P-3b", "doc": "CIE2-2026", "source_type": "paper", "exam_kind": "CIE2", "session": "2026-12", "q": "3",
+         "part": "b", "marks": "4", "unit": "I", "topic": "unseen", "qtype": "unseen-essay", "format": "theory",
+         "portion": "in", "same_as": "", "text": "Critically examine technology dependence."},
+    ]
+    write_rows(tmp_path / "ledger.csv", rows)
+    course = {"course": "T1", "target": {"exam_kind": "CIE2", "session": "2026-12"},
+              "default_choice": {"compulsory": [], "choose": 2, "from": ["1", "2", "3"]}}
+    (tmp_path / "course.json").write_text(json.dumps(course), encoding="utf-8")
+    assert run("rank", tmp_path / "ledger.csv", "--course", tmp_path / "course.json", "--out", tmp_path / "rk") == 0
+    assert run("freeze", tmp_path / "rk" / "ranking.csv") == 0
+    assert run("score", tmp_path / "ledger.csv", "--course", tmp_path / "course.json", "--actual", "CIE2-2026",
+               "--ranking", tmp_path / "rk" / "ranking.csv", "--out", tmp_path / "sc") == 0
+    rep = read_json(tmp_path / "sc" / "scorecard.json")
+    assert [(p["id"], p["level"]) for p in rep["parts"]] == [
+        ("P-1a", "verbatim"), ("P-1b", "verbatim"), ("P-1c", "reworded"),
+        ("P-2a", "new-numbers"), ("P-2b", "new-numbers"), ("P-2c", "type"),
+        ("P-3a", "topic"), ("P-3b", "miss")]
+    md = (tmp_path / "sc" / "scorecard.md").read_text(encoding="utf-8")
+    first = md.splitlines()[0]
+    assert "(verbatim 10, reworded 2, new-numbers 7, type 3, topic 2, miss 4)" in first
+    assert "By marks: verbatim 36% (10), reworded 7% (2), new-numbers 25% (7), type 11% (3), topic 7% (2), miss 14% (4)." in md

@@ -193,7 +193,7 @@ Ranks blind as if before the held-out paper (only rows dated before it, plus und
 python scripts/cie.py rank course/ledger.csv --course course/course.json --out course/CIE1-2026
 ```
 
-Scores and tiers every in-portion type for the target in `course.json`. Writes `ranking.csv` (rank, type, tier, score, evidence, items, topic, unit, portion flag, signal, example text), `ranking.md` (the same, readable, with the source-rate table) and `profile.json`. The `evidence` column names the documents behind each type, such as `past_same: CIE1-2025 (w 0.71); assignment: ASG1; qb: QB`; the book's "asked" line comes from it. With no past paper and one source the engine still runs on its built-in rates; say the order is low-confidence.
+Scores and tiers every in-portion type for the target in `course.json`. Writes `ranking.csv` (rank, type, tier, score, evidence, items, topic, unit, portion flag, signal, example text), `ranking.md` (the same, readable, with the source-rate table) and `profile.json`. The `evidence` column names the documents behind each type, such as `past_same: CIE1-2025 (w 0.71); assignment: ASG1; qb: QB`; the book's "asked" line comes from it. **Always run `rank` and `freeze` for every subject — even with no past paper of the target test** (e.g. Soft Skills, Kannada, or a new CIE-2) — so every book can be scored against a frozen ranking afterwards; state that the order rests on priors/other-exam evidence and is low-confidence.
 
 ### freeze
 
@@ -226,7 +226,7 @@ Writes `mock_blueprint.csv`: the layout of the latest paper of the target exam (
 python scripts/cie.py score course/ledger.csv --course course/course.json --actual CIE1-2026 --ranking course/CIE1-2026/ranking.csv --out course
 ```
 
-Checks the freeze file (warns if absent, exits 1 if the ranking changed), scores the real paper against the frozen ranking, writes `scorecard.md` and `scorecard.json`, and appends one line to `history.jsonl` in the `--out` folder. Point `--out` at the course folder so every test's line collects in one `course/history.jsonl` (re-scoring a paper replaces its line when read).
+Checks the freeze file (warns if absent, exits 1 if the ranking changed), scores the real paper against the frozen ranking, writes `scorecard.md` and `scorecard.json`, and appends one line to `history.jsonl` in the `--out` folder. Keep **one canonical `history.jsonl` per course** at the course root (`course/history.jsonl`, e.g. `data/maths/history.jsonl`): either point `--out` at the course root, or if you pass `--out course/<test>`, append the new line to `course/history.jsonl` and remove `course/<test>/history.jsonl` so the next `rank --history course/history.jsonl` reads every earlier test (re-scoring a paper replaces its line when read).
 
 ### Carrying the course folder between chats
 
@@ -241,7 +241,7 @@ Deliver `course.zip` next to the PDF. When the student sends it back, unzip it (
 `backtest.md` and `scorecard.md` share one layout.
 
 - **Verdict line** (at the top): parts and marks; how many marks the material before the paper covered for the whole sheet, Tier 1 and Tier 1+2; the best marks a student could score under the paper's choice rule answering only covered parts; and how the ranking did against three simple orders. If the ranking lost to the star rule or the document count, a line before it says "A simpler order beat the v2 ranking on this paper" and names the order to use.
-- **Hit levels per part:** `exact` (same question as a training row, or the same template with new numbers), `type` (same `qtype`, different question), `topic` (only the topic was known), `miss`. Covered means exact or type. "Matched training id" names the row.
+- **Hit levels per part:** `verbatim` (same question and same numbers), `reworded` (same question and same answer, wording changed), `new-numbers` (same numerical method or template with new numbers — template matches are never counted as verbatim/reworded), `type` (same non-numerical `qtype`, different wording), `topic` (only the topic was known), `miss`. Covered means `verbatim`, `reworded`, `new-numbers` or `type`. "Matched training id" names the row.
 - **Tiers:** types sorted by score; Tier 1 ends near half of the summed scores, Tier 1+2 near 85%, Tier 3 is the rest. A tier never splits a group of types with equal scores, so tiers can be large (physics had 25 of 51 types in Tier 1). The order inside a group of tied types means nothing; present them as equal.
 - **Three simple orders,** compared by the area under the coverage curve (average coverage after studying the top 10%, 20%, ... 100% of types): `stars` (the old rule: types from any paper, assignment or hint first, then bank, model, tutorial, lab and syllabus, then notes-only, each in ledger order), `bank_order` (the bank in its own order, then the rest), `count` (types found in the most documents first). "Beats" or "loses to" means a gap of more than 0.02; anything closer "ties". Tied types are counted as studied in random order.
 - **Source rates (yields):** for each source kind, of the in-portion types it touched, how many the paper asked. Small counts: read 1/5 as "one paper, five types", not as 20%.
@@ -278,7 +278,7 @@ python scripts/cie.py rank course/ledger.csv --course course/course.json --prior
 
 - A course has one or two past papers, so every measured rate is a small sample, and every verdict rests on one paper of 9 to 12 parts. Say so wherever you quote a number.
 - Many types tie on score; tiers keep tied types together, so Tier 1 can hold half the types.
-- Text matching is weak on formulas and maths notation. The `qtype` label carries the maths; check the matcher's links in `items.csv` when a paper part is linked as `exact` to a different expression.
+- Text matching is weak on formulas and maths notation. The `qtype` label carries the maths; check the matcher's links in `items.csv` when a paper part is linked as `verbatim` or `reworded` to a different expression.
 - A ranking needs evidence. With no dated material before a paper, the simple orders did as well or better in backtests.
 - Signals (`fixed`, `fading`, `new`) need at least three past papers of the target exam; with fewer, the column says `insufficient data`.
 - No OCR, no PDF generation, no web search: the ledger is only as good as your reading of the sources.

@@ -31,7 +31,8 @@ PRIORS = {"assignment": 0.33, "hint": 0.60, "past_same": 0.33, "past_other": 0.2
 KINDS = list(PRIORS)
 DEFAULTS = {"default_choice": {"compulsory": [], "choose": 2, "from": ["1", "2", "3"]}, "papers": {},
             "half_life_years": 2.0, "prior_strength": 4, "tier_shares": [0.5, 0.85]}
-COVERED = ("exact", "type")
+COVERED = ("verbatim", "reworded", "new-numbers", "type")
+HIT_LEVELS = ("verbatim", "reworded", "new-numbers", "type", "topic", "miss")
 LINKS = {"same_as": 0, "verbatim": 1, "template": 2}  # relations that merge rows into items, strongest first
 LEAD = [tuple(p.split()) for p in (
     "with a neat sketch", "with a neat diagram", "with neat sketch", "with neat diagram", "with a sketch",
@@ -293,10 +294,14 @@ def training(rows, cutoff, holdout=None):
 def resolve(train, paper, links, adj):
     """Hit level, matched training id, type and leak flag of each part of a scored paper (spec 7).
 
-    Training types come from the training rows alone, so the scored paper can never re-label them."""
+    Training types come from the training rows alone, so the scored paper can never re-label them.
+    Hit levels: verbatim (same question and numbers), reworded (same question and answer, wording changed),
+    new-numbers (same numerical method or template with new numbers), type (same qtype, different wording),
+    topic (only the topic was known), miss (nothing like it)."""
     _, ttype = group(train, links)
     citem, ctype = group(train + paper, links)
     tset = set(ttype)
+    by_id = {r["id"]: r for r in train + paper}
     mates, by_type, by_topic = defaultdict(list), {}, {}
     for r in train:
         mates[citem[r["id"]]].append(r)
@@ -307,12 +312,25 @@ def resolve(train, paper, links, adj):
     for p in paper:
         m, g = mates.get(citem[p["id"]]), ctype[p["id"]]
         if m:
-            direct = min((c for c in adj.get(p["id"], ()) if c[2] in tset), default=None)
+            directs = [c for c in adj.get(p["id"], ()) if c[2] in tset]
+            direct = min(directs, default=None)
             mid = direct[2] if direct else min(r["id"] for r in m)
             leak = all(r["source_type"] in ("qb", "model", "tutorial") and not r["session"] for r in m)
-            hits[p["id"]] = ("exact", mid, ttype[mid], leak)
+            if any(relation(p, r)[0] == "verbatim" for r in m):
+                lvl = "verbatim"
+            elif direct and direct[3] == "template":
+                lvl = "new-numbers"
+            elif any(c[3] == "same_as" for c in directs) or not directs:
+                if p["format"] == "numerical":
+                    lvl = "verbatim" if p["_num"] == by_id[mid]["_num"] else "new-numbers"
+                else:
+                    lvl = "reworded"
+            else:
+                lvl = "new-numbers"
+            hits[p["id"]] = (lvl, mid, ttype[mid], leak)
         elif g in by_type:
-            hits[p["id"]] = ("type", by_type[g], g, False)
+            lvl = "new-numbers" if p["format"] == "numerical" else "type"
+            hits[p["id"]] = (lvl, by_type[g], g, False)
         elif p["topic"] in by_topic:
             hits[p["id"]] = ("topic", by_topic[p["topic"]], g, False)
         else:
@@ -644,8 +662,9 @@ def evaluate(parts, rule, problem, orders, n1, n12):
             m["verdict"] = verdict(methods["v2"]["auc"] - m["auc"])
     v2 = methods["v2"]
     return {"parts": len(parts), "marks": total, "coverage_all": cov(), "coverage_t1": v2["coverage_t1"],
-            "coverage_t12": v2["coverage_t12"], "exact_share": share("exact"), "type_share": share("type"),
-            "topic_only_share": share("topic"), "miss_share": share("miss"),
+            "coverage_t12": v2["coverage_t12"], "verbatim_share": share("verbatim"),
+            "reworded_share": share("reworded"), "new_numbers_share": share("new-numbers"),
+            "type_share": share("type"), "topic_only_share": share("topic"), "miss_share": share("miss"),
             "attainable": {"tier1": v2["attainable_t1"], "tier12": v2["attainable_t12"], "all": att(),
                            "max": None if problem else best_of(by_q(everything=True), rule), "note": problem},
             "auc": v2["auc"], "methods": methods}
@@ -752,10 +771,13 @@ def verdict_lines(rep):
            f"everything {num(a['all'])}/{num(a['max'])}" if a["max"] is not None else f"not computed ({a['note']})")
     rk = rep["ranking"]
     held = "held-out" if rep["title"] == "Backtest" else "scored"
+    split = (f"verbatim {num(m['verbatim_share'] * T)}, reworded {num(m['reworded_share'] * T)}, "
+             f"new-numbers {num(m['new_numbers_share'] * T)}, type {num(m['type_share'] * T)}, "
+             f"topic {num(m['topic_only_share'] * T)}, miss {num(m['miss_share'] * T)}")
     lines.append(
         f"**Verdict ({rep['title'].lower()} of {rep['doc']}: 1 {held} paper, {m['parts']} parts, {num(T)} marks):** "
         f"material from before this paper covered {num(m['coverage_all'] * T)} of {num(T)} marks "
-        f"({pct(m['coverage_all'])}) of the whole sheet. Tier 1 ({rk['tier1']} types) covered "
+        f"({pct(m['coverage_all'])}) of the whole sheet ({split}). Tier 1 ({rk['tier1']} types) covered "
         f"{pct(m['coverage_t1'])}, Tier 1+2 ({rk['tier12']} types) {pct(m['coverage_t12'])}. "
         f"Best marks if you answer only covered parts ({rule_text(rep['choice'])}): {att}. "
         f"Against simpler orders (area under the coverage curve, v2 {m['auc']:.3f}): "
@@ -772,12 +794,17 @@ def report_md(rep):
               f"everything except {rep['doc']} itself, any other paper sat in {rep['session']}, and anything dated "
               f"after {rep['session']}. "
               f"Ranking: {rk['file']} ({rk['types']} types; {rk['freeze']}).", "",
-              "Hit levels: exact = same question as a training row (same words, or same template with new "
-              "numbers); type = same question type, different wording; topic = only the topic was known; "
-              "miss = nothing like it. Covered = exact or type.", "",
+              "Hit levels: verbatim = same question and same numbers; reworded = same question and same answer, "
+              "wording changed; new-numbers = same method or template with new numbers; type = same question type, "
+              "different wording; topic = only the topic was known; miss = nothing like it. Covered = verbatim, "
+              "reworded, new-numbers or type.", "",
               "## Part by part", "",
-              f"By marks: exact {pct(m['exact_share'])}, type {pct(m['type_share'])}, topic only "
-              f"{pct(m['topic_only_share'])}, miss {pct(m['miss_share'])}.", ""]
+              f"By marks: verbatim {pct(m['verbatim_share'])} ({num(m['verbatim_share'] * m['marks'])}), "
+              f"reworded {pct(m['reworded_share'])} ({num(m['reworded_share'] * m['marks'])}), "
+              f"new-numbers {pct(m['new_numbers_share'])} ({num(m['new_numbers_share'] * m['marks'])}), "
+              f"type {pct(m['type_share'])} ({num(m['type_share'] * m['marks'])}), "
+              f"topic {pct(m['topic_only_share'])} ({num(m['topic_only_share'] * m['marks'])}), "
+              f"miss {pct(m['miss_share'])} ({num(m['miss_share'] * m['marks'])}).", ""]
     lines += table(["Q", "Part", "Marks", "Hit", "Matched training id", "Type", "Tier", "Score"],
                    [[p["q"], p["part"], num(p["marks"]), p["level"], p["matched"], p["type"],
                      p["tier"] or "not ranked", "" if p["score"] is None else f"{p['score']:.3f}"]
@@ -821,7 +848,7 @@ def report_md(rep):
                   f"or tutorial rows (exact or type hits). If those documents were written after the paper, coverage "
                   f"is overstated by up to {num(u['marks'])} marks.", ""]
     if rep["leaks"]:
-        lines += ["These exact hits rely only on an undated bank, model or tutorial row. If that document was "
+        lines += ["These matched hits rely only on an undated bank, model or tutorial row. If that document was "
                   "written after the paper, this report looks better than the ranking really is.", ""]
         lines += table(["Q", "Part", "Part id", "Matched (undated)"],
                        [[x["q"], x["part"], x["id"], x["matched"]] for x in rep["leaks"]])
@@ -832,7 +859,8 @@ def report_md(rep):
                   "counting in-portion parts only:", ""]
         rows = [["Parts", m["parts"], ip["parts"]], ["Marks", num(m["marks"]), num(ip["marks"])]]
         for label, key in (("Coverage, whole sheet", "coverage_all"), ("Coverage, Tier 1", "coverage_t1"),
-                           ("Coverage, Tier 1+2", "coverage_t12"), ("Exact share", "exact_share"),
+                           ("Coverage, Tier 1+2", "coverage_t12"), ("Verbatim share", "verbatim_share"),
+                           ("Reworded share", "reworded_share"), ("New-numbers share", "new_numbers_share"),
                            ("Type share", "type_share"), ("Topic-only share", "topic_only_share"),
                            ("Miss share", "miss_share")):
             rows.append([label, pct(m[key]), pct(ip[key])])
