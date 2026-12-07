@@ -57,6 +57,7 @@ If the student says they don't have an item, go ahead with what exists and state
 Ask for the **official portion/syllabus for this specific test** (e.g. a "CIE-1 syllabus" sheet). Never infer the portion from lesson numbers like "L1–L13": in physics that guess put out-of-portion topics at the top and under-rated one that came as a 5-marker. Notes that say "CIE syllabus ends here" can also be wrong (soft skills: last year's paper asked past that line).
 - If no official portion exists, use the assignment and notes the student received, and say so.
 - A topic you're unsure about is **"uncertain portion"**, a separate label from a low tier. Cover it compactly; never tell the student to skip it on a guess.
+- **Compulsory sections can test a general skill from an earlier unit.** Even when the official CIE-2 portion starts at Unit 2, a compulsory reading/passage or application section can test a cross-unit skill from Unit 1 (Soft Skills CIE-2 Section 2 tested critical thinking via an unseen passage after critical thinking was marked out of portion). Keep a compact answering template for any earlier-unit general skill that can appear in a compulsory slot.
 - Record the paper format (questions × marks, compulsory question, choice rules); it goes into `course.json`. `references/msrit-patterns.md` has the formats seen so far.
 
 ### Step 2: Collect and inventory the sources
@@ -101,10 +102,10 @@ python scripts/cie.py freeze course/CIE1-2026/ranking.csv
 python scripts/cie.py gaps course/ledger.csv --out course/CIE1-2026
 ```
 
-- Add `--history course/history.jsonl` to `rank` when the course folder has one (this course's earlier scorecards; they matter most for CIE-2, where no earlier CIE-2 paper exists).
+- **Run the engine (`ledger.csv` + `rank` + `freeze`) for every subject, even with no earlier paper of the same test** (Soft Skills, Kannada, or a new-portion CIE-2). Without a frozen `ranking.csv`, the book can only be checked by hand afterwards. Skip only `backtest` when no past paper of this test exists; still run `rank` on the built-in priors and any other-exam/notes evidence, freeze it, and state that the order is low-confidence (coverage is the safety net either way).
+- **One history file per course:** keep a single `history.jsonl` at the course root (`course/history.jsonl`, e.g. `data/maths/history.jsonl`), never a second copy inside a per-test subfolder (`cie2-2026/history.jsonl`). Pass `--history course/history.jsonl` to `rank` when it exists so every earlier scorecard for that course feeds the next ranking (this matters most for CIE-2/CIE-3/SEE).
 - Freeze before the exam, and never re-rank into the frozen folder afterwards: the frozen file is what proves the order was set blind.
 - `gaps.md` lists past-paper types with too few practice items (drill formats need 8) and syllabus lines no question covers. Every flagged item gets drills or an answer in the book.
-- With one source and no past paper the engine still runs on its built-in rates (measured on other courses). Say that the order is low-confidence; coverage is the safety net either way.
 - Optional practice paper: `mock` fills the layout of the latest paper with top-ranked types (`prediction-engine.md`). Always call it a practice paper, never a predicted paper.
 
 ### Step 7: Build the bank with coverage, in tier order
@@ -115,6 +116,7 @@ Tag each answer with its evidence from the ranking's `evidence` column, in plain
 - **Difference tables** for every pair of related concepts in the portion (compiler/interpreter, high-level/machine language, while/do-while, ferrous/non-ferrous, getchar/scanf…), even when the bank only asks to "explain" one of them.
 - **Modular answers.** Papers join two topics in one 5-marker ("data types + storage classes", "define lathe + working principle"). Keep each answer self-contained and sized so two halves can be combined, and include a short definition for every named machine, law and term.
 - **Parameterised templates.** For lab programs and tutorial numericals, solve once with the numbers as named constants and show where new numbers plug in (the electricity-bill slabs changed from 100/100/200 to 200/200/400).
+- **Combined-property 2-mark numericals (Maths).** Whenever a chapter has property proofs ($\lambda^m$, $1/\lambda$, $A^T$, $kA$, $A + cI$, trace, det), add 4–5 two-mark numericals combining two properties, including reverse direction (e.g. eigenvalues of $A^3$ given → find eigenvalues of $A$ or $A^T$). Pack them into one compact table (1–2 lines each) so the page budget (Final ≤ 30 pp, Cheat ≤ 15 pp) still holds.
 
 For numericals, solve one of each type fully and give final answers for its twins.
 
@@ -170,14 +172,14 @@ python scripts/cie.py score course/ledger.csv --course course/course.json --actu
 
 3. Report the verdict line first, then the part-by-part table (hit level, tier, matched source), the biggest misses with their reasons, your labelling hesitations, and the lesson. Be blunt about misses; the student relies on this to calibrate trust.
 4. If there is no frozen ranking for this course (not in this conversation, not in the course folder), say so and don't invent a comparison. Add the paper to the ledger anyway, and record its format.
-5. Deliver the updated course folder: `score` appended this test to `course/history.jsonl`. For the next test, set the new target in `course.json`, mark `portion` for the new syllabus, and rank with `--history course/history.jsonl`.
+5. Maintain **one `history.jsonl` per course** at the course root (`course/history.jsonl`, e.g. `data/maths/history.jsonl`). `score` appends a line to `<out>/history.jsonl`; if you scored with `--out course/<test>` to keep `scorecard.md` inside a test subfolder, merge the new line into `course/history.jsonl` and delete `course/<test>/history.jsonl` so there is never a split copy. For the next test, set the new target in `course.json`, mark `portion` for the new syllabus, and run `rank --history course/history.jsonl`. Deliver the updated course folder (`course.zip`).
 6. Append the result to `references/lessons-log.md` and the format to `references/msrit-patterns.md` if the student is updating the skill.
 
 ## Course types
 - **Theory and numerical (maths, physics, electronics, mechanical):** Steps 0–11 as written.
 - **Programming (C):** "write the output" and "find the errors" are near-certain in the compulsory question; drills and compiled outputs matter most.
 - **Language (e.g. Kannada Kali):** fixed templates (12-line self-introduction, introduction to the language, alphabet chart), vocabulary with English meaning and a sentence each, question-word and case-ending drills, jumbled-sentence practice. See `references/msrit-patterns.md`.
-- **Soft skills:** L3 "apply to this context" questions. Answers name the concept, apply it to the given scenario, and end with a conclusion; practise re-framing each concept for several contexts.
+- **Soft skills:** build `ledger.csv` + frozen `ranking.csv` like every other subject. Format: Section 1 compulsory MCQs (6 × 1); Section 2 compulsory unseen reading/critical-evaluation passage (2 × 4 — include the 1-page unseen-passage template + 3 current-theme practice passages from `answer-formats.md`); Section 3 **unit-wise OR** (1 of 2 eight-mark L3 questions per unit, not any 2 of 3). Answers name the concept, apply it to the given scenario, add **2–3 one-line workplace example swaps** under every student-framed 8-marker, and end with a conclusion, keeping Final ≤ 30 pp and Cheat ≤ 15 pp.
 
 ## Communication rules
 - Be direct and honest. Lead with the verdict and the numbers. Quote accuracy only from a backtest or scorecard, with its sample size ("one paper, 11 parts"); never claim a prediction is reliable without one.
