@@ -12,3 +12,5 @@ data/
 work/
 .pytest_cache/
 Old papers/
+# Local secrets written by `elevenlabs onboard`
+/.env

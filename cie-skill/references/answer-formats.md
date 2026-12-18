@@ -16,14 +16,14 @@ Aim for the dense, clean look of the CIE-1 books (LaTeX `qa` boxes), not big pri
 - **No forced page break per section.** Sections flow; a heading never sits alone at a page bottom (`break-after: avoid`), and a short answer box doesn't split across pages (`break-inside: avoid`).
 - **One plain box per question:** a coloured title bar (number, stars or tier, question, marks pill) and the answer below. No nested boxes, side bars, "Answer" badges or double borders.
 - **Diagrams small:** at most 6 cm tall and half the text width, set beside the points they explain when there is room. A graph never takes half a page.
-- **Equations compact:** inline where they fit; display only the key results; no equation numbers.
+- **Equations compact:** inline where they fit; display only the key results; no equation numbers in general text or short answers (number only key equations cross-referenced inside multi-step derivations; see Derivations below).
 - **Measure before delivering:** pages and words per page from PDF text (PyMuPDF). Under ~330 words a page means white space to remove; over budget means words to cut. Put one page next to a CIE-1 page and compare density.
 - Output drills as cards: code left, output + reason right when code lines fit in 48 characters, stacked otherwise.
 - The Cheat Sheet (and practice tests, if asked for) carry the line "Created using CIE skills V2 by Utkarsh."; the Final Sheet does not.
 
 ## Cheat Sheet (second document per subject, from CIE-2 Dec 2026)
-- Every likely question, ranked ★★★★ (near-certain) at the top down to ★ (least likely), with a one-line "why" (its evidence), then **the full answer**: the same answer the Final Sheet gives, in the formats on this page (diagram, steps, table, program with real output, boxed result).
-- **No pointers to the Final Sheet.** Not "Full answer: §x.y", not "see Final Sheet", not "explained in the full document", not a 1–3 line key ending in "...". If an answer is worth listing, it is worth writing out in full here.
+- Every likely question, ranked ★★★★ (near-certain) at the top down to ★ (least likely), with a one-line "why" (its evidence), then **the full answer**: the same answer the Final Sheet gives, in the formats on this page (diagram, steps, table, program with real output, boxed result). **Never manually demote an Engine Top-5 type out of `★★★★`** (in Mech CIE-2, Engine Rank #3 `cnc-components` was manually put in `★★★` and came for 9M). In courses with a mandatory numerical sub-part per question (e.g. Physics Part `(c)`), promote the top in-portion numerical templates into `★★★` alongside Tier 1 theory even when their raw engine score sits in Tier 2.
+- **No pointers to the Final Sheet, and never strip example programs or classic SEE programs out of the Cheat Sheet.** Not "Full answer: §x.y", not "see Final Sheet", not "explained in the full document", not a 1–3 line key ending in "...", and never a `strip_prog=True` flag that strips the required full C program out of a theory card (violating the Teacher's 3-Part Rule). In C Cheat Sheets, reserve explicit space for classic past-paper programs (binary search, matrix transpose/addition, array sum/stats using functions, string palindrome/compare, swap with pointers) instead of filling 75% of program cards with one lab list.
 - The answers are the concise exam answers from "Length" above, so the sheet stays within 15 pages. Same page layout as above. It carries the credit line "Created using CIE skills V2 by Utkarsh."
 - Before delivering, search the PDF text for `§`, `Final Sheet`, `full document`, `see ` and `...`; each hit is a missing answer.
 
@@ -41,7 +41,7 @@ A table with a **Basis** column and 5–6 rows (definition, working, speed, memo
 Two headed mini-answers, each about half the marks' worth: e.g. "Basic data types" (table) + "Storage classes" (table + one program with output). Keep bank answers modular so they can be joined like this.
 
 ## Derivations
-State assumptions, draw the figure, number each equation, show every substitution, box the result, add one line on its significance (e.g. B12 = B21; A/B ∝ ν³).
+State assumptions, draw the figure, number only the key equations you refer back to (e.g. (1), (2)), show every substitution, box the result, add one line on its significance (e.g. B12 = B21; A/B ∝ ν³).
 
 ## Numericals and parameterised templates
 Given → formula → substitution with units → boxed answer with units. Use the constants printed on the paper. The method line earns marks even if arithmetic slips. For tutorial/lab templates, show the general method once and mark which numbers the examiner is likely to change.
@@ -51,6 +51,7 @@ Given → formula → substitution with units → boxed answer with units. Use t
 - **Combined-property 2-mark numericals:** whenever a chapter has property proofs ($\lambda^m$, $1/\lambda$, $A^T$, $kA$, $A + cI$, trace, det), add 4–5 two-mark numericals that combine two properties, including reverse direction (e.g. eigenvalues of $A^3$ are 1, 64, 125 → take cube roots for $A$, then $\lambda(A^T) = \lambda(A)$ → 1, 4, 5). Write all 4–5 in one compact table (question | rules used | 1-line boxed result) so Final Sheet ≤ 30 pp and Cheat Sheet ≤ 15 pp still hold.
 
 ## C programming
+- **Teacher's mandatory 3-part rule for EVERY theory / concept question (CIE + SEE, 8 Dec 2026):** Whenever any C topic is asked — even a pure syllabus theory concept — ALWAYS structure the answer as: **(1) Definition** (what it is, plus comparison table / memory diagram where applicable), **(2) Syntax** (explicit syntax box), and **(3) Complete Example Program** (full runnable C code from `#include <stdio.h>` to `return 0;` with sample output — **never a bare snippet**).
 - **Programs:** #include, int main(void), declarations, prompt + scanf (with &), logic, labelled printf, return 0, one or two comments, a sample run showing typed input. If the question names a construct (switch, symbolic constant, pretest loop, getchar/putchar), use exactly that construct. For slab/rate problems (electricity bill, fares), put the limits and rates in `#define` constants.
 - **Write the output / evaluate step by step:** one line naming the precedence and associativity used (`* / %` left to right, then `+ -`, then relational, then `&&`, then `||`), then a step table, then the boxed result. Know integer division, pre/post increment, short-circuit, switch fall-through, empty-loop semicolons, char arithmetic and bitwise rules.
 - **Find the errors and justify corrections:** for each snippet: *Error* (quote the line) → *Why* (the rule broken; say compile-time, logical or runtime) → *Corrected code* → output after correction. Drill set: `c-error-drills.md`.
@@ -58,8 +59,11 @@ Given → formula → substitution with units → boxed answer with units. Use t
 - **Undefined behaviour:** write the expected left-to-right answer plus a one-line UB note.
 
 ## Language papers (e.g. Kannada Kali, written in English letters)
-- Self-introduction / language introduction: memorised template of exactly the asked number of lines, numbered so the examiner can count them.
-- Translate-and-answer: write the English translation of the question first, then a full-sentence answer in Kannada (not a one-word answer).
+- Self-introduction / Karnataka introduction: memorised template of 10–12 numbered lines; never drop high-frequency factual MCQ lines (`31 jillegaLu`, first name `Mysuru`, `1956`/`1973`, `Nov 1` Rajyotsava) when trimming to 10 lines.
+- **Size every vocabulary block to 12–15 items (even in the Cheat Sheet):** MSRIT Kannada CIE-2 asks for **12 items × 0.5M = 6M** (12 plurals, 12 adjectives, 12 match-opposite pairs, 12 verbs). Prepare 12–15 ready items with English meaning + one simple sentence each (never trim Cheat Sheet lists down to 8 or 10).
+- **Match-the-Following Opposites block (keep whole in the Cheat Sheet):** include all three sub-types in compact tables (< 0.5 page total): (1) adjective antonyms (`hosa–haLeya`, `duura–hattira`, `jaasti–kaDime`), (2) verb/adverb/noun opposites (`kattaLe–beLaku`, `meele–keLage`, `kuLituko–nintuko`, `hoogi–banni`, `tago–koDu`), and (3) **masculine–feminine gender pairs (`linga`)** (`tande–taayi`, `huDuga–huDugi`, `snehita–snehite`, `adhyaapaka–adhyaapaki`, `aNNa–akka`, `tamma–tangi`). Never trim non-adjective opposites out of the Cheat Sheet.
+- **Colloquial spoken imperatives alongside textbook verbs:** list spoken imperatives (`tago / tagoLLi` = take, `kuLituko / nintuko` = sit/stand, `koDu / koDi` = give, `banni / hoogi` = come/go) right beside textbook roots (`tegedukoLLu`, `kuLitukoLLu`) in both Polite Requests and Verbs tables, plus colloquial market terms (e.g. `tomato haNNu`).
+- Translate-and-answer: write the English translation of the question first, then a full-sentence answer in Kannada (not a one-word answer). Keep a mixed 6-question drill combining Karnataka facts + Fruits/Vegetables.
 - Word meanings: word → English meaning → one simple sentence using it.
 - Jumbled sentences: rewrite in subject–object–verb order; verb at the end.
 

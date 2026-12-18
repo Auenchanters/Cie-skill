@@ -11,16 +11,16 @@
 ## Verification
 - Python for numericals (math/sympy). Print every intermediate value you put in the PDF.
 - C: `scripts/run_c.sh prog.c [input.txt]` compiles with `-Wall -Wextra -std=c11 -pedantic -fno-dollars-in-identifiers`, prints every diagnostic, and runs with a 2 s timeout (exit 124 = infinite loop, 136 = division by zero). Paste the real stdout. `gcc -w` shows UB lines' actual output; still flag them.
-- Without `-fno-dollars-in-identifiers`, gcc accepts `$num1` silently, even with `-pedantic`. Several exam "errors" are only warnings (`printf("%d", &a)`, `if (x = 10)`) or produce no diagnostic at all (`while (k <= 3);`). The compiler confirms; the textbook rule decides the answer.
+- Without `-fno-dollars-in-identifiers`, gcc accepts `$num1` silently, even with `-pedantic`. Several exam "errors" compile with warnings only (`printf("%d", &a)`, `if (x = 10)`), or compile into an infinite loop with a warning (`while (k <= 3);` emits `-Wempty-body` in clang and `-Wmisleading-indentation` in gcc `-Wall` when indented). The compiler confirms; the textbook rule decides the answer.
 - For interactive programs, a pseudo-terminal (Python `pty.fork`) gives a transcript that shows typed input, which looks like the exam's "sample output".
 
-## LaTeX (pdflatex, OT1 fonts; cm-super is NOT installed)
-- Bitmap Type 3 fonts appear (blurry) if you use: `\$` (use `\symbol{36}` in tt), `\S` (write "Sec."), `\textbullet` (set `\renewcommand{\labelitemi}{$\bullet$}`), `upquote`/`\textquotesingle`. Check with `pdffonts main.pdf | grep "Type 3"`.
+## LaTeX (pdflatex, T1/lmodern vector fonts via `assets/template.tex`)
+- `assets/template.tex` loads `\usepackage[T1]{fontenc}` and `\usepackage{lmodern}` so output uses Type 1 vector fonts. If you omit `lmodern`/`T1` on a system without `cm-super`, OT1 falls back to blurry bitmap Type 3 fonts on `\$` (use `\symbol{36}` in tt), `\S` (write "Sec."), `\textbullet` (set `\renewcommand{\labelitemi}{$\bullet$}`), and `upquote`/`\textquotesingle`. Check with `pdffonts main.pdf | grep "Type 3"`.
 - In `\texttt`: `~` → `\symbol{126}`, `^` → `\symbol{94}`; in normal text `|`, `<`, `>` must be in math mode.
 - `\lstinline` breaks inside tabularx; use longtable/tabular with escaped `\texttt{}` instead. `lstlisting` works inside tcolorbox environments.
-- Add `longtable` and `graphicx` to the preamble when used. Wrap wide TikZ figures in `\resizebox{\linewidth}{!}{...}`.
+- `longtable` and `graphicx` are already loaded in `assets/template.tex` (load them explicitly if writing a custom preamble). Wrap wide TikZ figures in `\resizebox{\linewidth}{!}{...}`.
 - When generating LaTeX from Python, use `r"..."` (double-quoted raw strings) for any text containing `''` closing quotes.
-- Compile twice; then run `scripts/check_pdf.sh main.pdf` and look at the montages.
+- Run `scripts/check_pdf.sh main.tex [montage_dir]` (compiles twice automatically into `<tex_dir>`, checks errors/overfull boxes/Type 3 fonts, and writes 6-up montages to `<tex_dir>/montages/montage_*.png` by default) and inspect the montages.
 
 ## Local Windows build (no LaTeX, no poppler, no gcc)
 - **PDF:** write the book as HTML (CSS `@page`; no forced page break per section, see `answer-formats.md` "Page layout"; maths as MathML, which Edge renders) and print it with Edge headless: `msedge.exe --headless=new --disable-gpu --no-pdf-header-footer --user-data-dir=<folder> --print-to-pdf=<out.pdf> file:///<path>/book.html`. Without `--user-data-dir` it can fail silently.

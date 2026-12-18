@@ -1,5 +1,7 @@
-\documentclass[11pt]{article}
-\usepackage[a4paper,margin=1.7cm]{geometry}
+\documentclass[11pt]{article} % 11pt (or 10pt) is the standard LaTeX option closest to 10.5pt HTML body
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1.4cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage[dvipsnames]{xcolor}
 \usepackage[most]{tcolorbox}
@@ -7,8 +9,8 @@
 \usepackage{graphicx}\usepackage{tikz}\renewcommand{\labelitemi}{$\bullet$}
 \usetikzlibrary{arrows.meta,decorations.pathmorphing,positioning,calc}
 \usepackage{fancyhdr}
-\usepackage[hidelinks]{hyperref}
 \setlength{\parindent}{0pt}\setlength{\parskip}{3pt}
+\setlength{\headheight}{14pt}
 \pagestyle{fancy}\fancyhf{}
 \lhead{\small COURSE CODE -- CIE Answer Book}\rhead{\small Page \thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -34,7 +36,7 @@
   before upper={{\footnotesize\color{gray!70!black}\textit{#3}}\par\smallskip}}
 \newcommand{\A}{{\color{green!40!black}\textbf{Answer:}}\par\smallskip}
 \newcommand{\hd}[1]{\par\smallskip\textbf{#1}\par}
-\newcommand{\fans}[1]{\par\smallskip\fcolorbox{green!50!black}{green!6}{\parbox{0.95\linewidth}{\textbf{Final answer:} #1}}\par}
+\newcommand{\fans}[1]{\par\smallskip\fcolorbox{green!50!black}{green!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\textbf{Final answer:} #1}}\par}
 
 % ---- code listings (C) ----
 \usepackage{listings}
@@ -45,6 +47,11 @@
  rulecolor=\color{orange!70!black},framerule=2pt,backgroundcolor=\color{orange!5},breaklines=true,
  title={\footnotesize\textbf{Actual output (gcc)}}}
 \lstset{style=c}
+
+% Load hyperref after listings/other packages; \stars{1..4} renders vector stars safely in pdflatex
+\usepackage[hidelinks]{hyperref}
+\newcommand{\stars}[1]{\texorpdfstring{%
+  \ifcase#1\or$\bigstar$\or$\bigstar\bigstar$\or$\bigstar\bigstar\bigstar$\or$\bigstar\bigstar\bigstar\bigstar$\else$\bigstar$\fi}{#1*}}
 
 % Usage: qa (above) is the default: question in exam wording + marks + source line, then \A and the answer.
 %        Put the tier in the question title, e.g. \begin{qa}{\tier{1} Q. ...}{5 marks}{Asked: CIE-1 2025 Q2(c); in Assignment 1}.

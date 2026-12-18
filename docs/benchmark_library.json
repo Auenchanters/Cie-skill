@@ -1,0 +1,171 @@
+{
+  "rounds": 10,
+  "walk_ms": 16233.75,
+  "disk_count": 20029,
+  "index_count": 20029,
+  "missing": 0,
+  "stale": 0,
+  "archive_papers": 14902,
+  "archive_queries": 12,
+  "expected_path_hits": 71,
+  "discrepancies": {},
+  "content_cases": 21,
+  "hit_at_1": 18,
+  "hit_at_5": 21,
+  "ranks": [
+    1,
+    1,
+    2,
+    1,
+    4,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "negative_false_hits": 0,
+  "mrr_at_5": 0.9167,
+  "latency": {
+    "scan": {
+      "samples": 120,
+      "median_ms": 7.076,
+      "p95_ms": 10.08
+    },
+    "indexed": {
+      "samples": 120,
+      "median_ms": 0.623,
+      "p95_ms": 1.175
+    },
+    "content": {
+      "samples": 210,
+      "median_ms": 2.759,
+      "p95_ms": 9.801
+    }
+  },
+  "path_speedup_median": 11.4,
+  "library": {
+    "paths": {
+      "archive": 16188,
+      "cache": 1507,
+      "data": 2320,
+      "reference": 14
+    },
+    "unique_hashes": 19584,
+    "statuses_by_path": {
+      "empty": 46,
+      "error": 1,
+      "metadata": 3749,
+      "ok": 16207,
+      "partial": 26
+    },
+    "units_by_method": {
+      "antiword": 5389,
+      "csv": 19003,
+      "html": 575,
+      "json": 9,
+      "md": 314,
+      "native": 21036,
+      "ocr": 161,
+      "rotated-ocr": 2,
+      "sparse": 58,
+      "srt": 241,
+      "txt": 153,
+      "windows-ocr": 5130,
+      "xml": 30
+    }
+  },
+  "failed_gates": [],
+  "pdf": {
+    "cases": [
+      {
+        "sheet": "26MAC11_Maths_Quiz_5x2M_ProblemSolving_QA",
+        "pages": 7,
+        "identical_reuse": true,
+        "same_text_as_existing": true,
+        "same_render_as_existing": true
+      },
+      {
+        "sheet": "C_CIE2_Final_Sheet",
+        "pages": 29,
+        "identical_reuse": true,
+        "same_text_as_existing": true,
+        "same_render_as_existing": true
+      },
+      {
+        "sheet": "Kannada_CIE2_Final_Sheet",
+        "pages": 21,
+        "identical_reuse": true,
+        "same_text_as_existing": true,
+        "same_render_as_existing": true
+      }
+    ],
+    "forced": {
+      "samples": 3,
+      "median_ms": 17795.268,
+      "p95_ms": 51195.073
+    },
+    "reuse": {
+      "samples": 15,
+      "median_ms": 282.228,
+      "p95_ms": 356.833
+    },
+    "median_speedup": 63.1
+  },
+  "note": "Separate runs for PDF, final search, catalog control and sync. Search latencies exclude Python startup. Timing varies with load.",
+  "catalog_same_corpus": {
+    "previous": {
+      "indexed": 2319,
+      "full_build_ms": 2909.51,
+      "median_load_ms": 42.092,
+      "median_query_ms": 0.1528,
+      "p95_query_ms": 0.4976
+    },
+    "current": {
+      "indexed": 2319,
+      "full_build_ms": 611.78,
+      "median_load_ms": 52.345,
+      "median_query_ms": 0.0611,
+      "p95_query_ms": 0.2941
+    }
+  },
+  "refresh": {
+    "course-update": {
+      "scope": "courses",
+      "files": 3841,
+      "hashed": 2,
+      "removed": 0,
+      "decoded": {
+        "ok": 2
+      },
+      "seconds": 1.962
+    },
+    "course-noop": {
+      "scope": "courses",
+      "files": 3841,
+      "hashed": 0,
+      "removed": 0,
+      "decoded": {},
+      "seconds": 1.488
+    },
+    "full-noop": {
+      "scope": "full",
+      "files": 20029,
+      "hashed": 0,
+      "removed": 0,
+      "decoded": {},
+      "seconds": 11.211
+    }
+  }
+}
