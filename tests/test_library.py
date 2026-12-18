@@ -271,3 +271,252 @@ def test_pdf_cache_dependencies_and_failed_render_preserve_output(tmp_path, monk
     assert result.read_bytes() == valid
     html.write_text("<script>document.write(Date.now())</script>")
     assert print_pdf.signature(html, Path(sys.executable)) is None
+
+
+def test_corrupt_text_detection_and_word_bullets():
+    assert library_extract.has_corrupt_text("normal \ufffd broken")
+    assert library_extract.has_corrupt_text("bad pua \ue001 text")
+    assert library_extract.has_corrupt_text("ctrl \x07 bell")
+    assert library_extract.has_corrupt_text("Question paper " + "萀" * 10)
+    # Standard Word Symbol/Wingdings bullets (U+F020..U+F0FF), Kannada, math, and pure CJK are valid.
+    assert not library_extract.has_corrupt_text("\uf0b7 Optical fibre \uf0d8 NA = √(n1² - n2²)")
+    assert not library_extract.has_corrupt_text("ಕನ್ನಡ ಭಾಷೆ ಮತ್ತು ಸಂಸ್ಕೃತಿ αβγ")
+    assert not library_extract.has_corrupt_text("日本語の文書テスト漢字仮名交じり文")
+
+
+def _build_word_fib(ccp_text, *, fc_min=512, fc_mac=None, flags=0x0200, fc_clx=0, lcb_clx=0):
+    import struct
+    if fc_mac is None:
+        fc_mac = fc_min + ccp_text
+    buf = bytearray(max(fc_min, 512))
+    struct.pack_into("<HH", buf, 0, 0xA5EC, 0x00C1)
+    struct.pack_into("<H", buf, 10, flags)
+    struct.pack_into("<II", buf, 24, fc_min, fc_mac)
+    csw = 14
+    struct.pack_into("<H", buf, 32, csw)
+    pos = 34 + 2 * csw
+    cslw = 22
+    struct.pack_into("<H", buf, pos, cslw)
+    pos += 2
+    struct.pack_into("<I", buf, pos + 12, ccp_text)
+    pos += 4 * cslw
+    cb_rg = 34
+    struct.pack_into("<H", buf, pos, cb_rg)
+    pos += 2
+    struct.pack_into("<II", buf, pos + 33 * 8, fc_clx, lcb_clx)
+    return bytes(buf)
+
+
+def test_word_fib_and_salvage_validation(tmp_path):
+    import struct
+    ole_hdr = bytearray(512)
+    ole_hdr[:8] = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+    struct.pack_into("<H", ole_hdr, 0x1E, 9)  # 512-byte sectors
+
+    story = (b"MSRIT Exam Question 1: Explain \x13 HYPERLINK \"http://x\" \x14software testing\x15 "
+             b"and verification methods in detail.")
+    valid_doc = tmp_path / "damaged_dir.doc"
+    valid_doc.write_bytes(bytes(ole_hdr) + _build_word_fib(len(story)) + story)
+
+    # Default decode rejects damaged OLE directory unless salvage is opted in.
+    with pytest.raises(ValueError, match="damaged OLE"):
+        library_extract.word_decode(valid_doc, allow_salvage=False)
+    method, text = library_extract.word_decode(valid_doc, allow_salvage=True)
+    assert method == "doc-salvage"
+    assert "software testing" in text and "HYPERLINK" not in text
+    assert library._unit_status([("doc1", "document", method, text)]) == ("partial", "document (salvaged)")
+
+    # Encrypted Word document is ALWAYS rejected even with salvage enabled.
+    enc_doc = tmp_path / "encrypted.doc"
+    enc_doc.write_bytes(bytes(ole_hdr) + _build_word_fib(len(story), flags=0x0300) + story)
+    with pytest.raises(ValueError, match="encrypted"):
+        library_extract.word_salvage(enc_doc)
+    with pytest.raises(ValueError, match="encrypted"):
+        library_extract.word_decode(enc_doc, allow_salvage=True)
+
+    # Random binary garbage fails salvage byte-sanity check.
+    garbage = bytes(range(1, 200))
+    bad_doc = tmp_path / "garbage.doc"
+    bad_doc.write_bytes(bytes(ole_hdr) + _build_word_fib(len(garbage)) + garbage)
+    with pytest.raises(ValueError, match="byte-sanity"):
+        library_extract.word_salvage(bad_doc)
+
+
+def test_word_ole_clx_piece_table_and_fallback(tmp_path, monkeypatch):
+    import struct
+    piece1 = "Combinational logic \x13 PAGE \x141\x15 ".encode("cp1252")
+    piece2 = "parity generator αβ".encode("utf-16-le")
+    p1_off = 512
+    p2_off = p1_off + len(piece1)
+    ccp_text = len(piece1) + len(piece2) // 2
+
+    # Build CLX with 1 Pcdt holding 2 pieces: piece 0 compressed CP1252, piece 1 UTF-16LE.
+    plc = struct.pack("<3I", 0, len(piece1), ccp_text)
+    pcd0 = struct.pack("<HIH", 0, (p1_off * 2) | 0x40000000, 0)
+    pcd1 = struct.pack("<HIH", 0, p2_off, 0)
+    clx = b"\x02" + struct.pack("<I", len(plc) + len(pcd0) + len(pcd1)) + plc + pcd0 + pcd1
+
+    wd = _build_word_fib(ccp_text, fc_min=p1_off, fc_mac=p2_off + len(piece2),
+                         flags=0x0200, fc_clx=0, lcb_clx=len(clx)) + piece1 + piece2
+
+    class FakeOle:
+        def __init__(self, _p):
+            self.streams = {"WordDocument": wd, "1Table": clx}
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            pass
+        def exists(self, name):
+            return name in self.streams
+        def openstream(self, name):
+            import io
+            return io.BytesIO(self.streams[name])
+
+    fake_mod = type("FakeOleMod", (), {"OleFileIO": FakeOle})
+    monkeypatch.setattr(library_extract, "_import_olefile", lambda: fake_mod)
+    # Simulate corrupt antiword output -> word_decode must recover cleanly via ole-clx.
+    monkeypatch.setattr(library_extract, "word", lambda _p: "corrupt \ufffd output")
+
+    dummy = tmp_path / "paper.doc"
+    dummy.write_bytes(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\x00" * 32)
+    method, text = library_extract.word_decode(dummy)
+    assert method == "ole-clx"
+    assert "Combinational logic 1 parity generator αβ" == text and "PAGE" not in text
+
+
+def test_photo_decode_orientation_low_ocr_and_html_meta(tmp_path, monkeypatch):
+    PIL = pytest.importorskip("PIL.Image")
+    img_path = tmp_path / "small.png"
+    PIL.new("L", (200, 100), color=255).save(img_path)
+
+    # Upscaled small image rotates 90 deg when upright OCR is blank and 90 deg is readable.
+    monkeypatch.setattr(library_extract, "_has_windows_ocr", lambda: True)
+    seen_dims = []
+    async def fake_win(samples, w, h):
+        seen_dims.append((w, h))
+        if w < h:  # rotated 90 degrees portrait
+            return ("Explain Lorentz internal field in solid dielectric materials "
+                    "with clear derivation and assumptions for cubic lattice crystals "
+                    "and derive the Clausius Mossotti equation relating polarizability "
+                    "to dielectric constant in linear isotropic media")
+        return ""
+    monkeypatch.setattr(library_extract, "windows_text", fake_win)
+    method, text = library_extract.photo_decode(img_path, "eng")
+    assert method == "rotated-ocr" and "Lorentz internal field" in text
+    assert max(seen_dims[0]) >= 600  # small image was upscaled before OCR
+
+    # Noisy low-confidence OCR is flagged as low-ocr (partial), not ok.
+    async def weak_win(samples, w, h):
+        return ""
+    monkeypatch.setattr(library_extract, "windows_text", weak_win)
+    monkeypatch.setattr(library_extract, "_pil_tess", lambda *a, **kw: "a1 b2 c3 %%% ### xyz123")
+    monkeypatch.setattr(library_extract, "_remove_ruled_lines", lambda _im: None)
+    method2, text2 = library_extract.photo_decode(img_path, "eng")
+    assert method2 == "low-ocr" and "xyz123" in text2
+    assert library._unit_status([("img1", "image", method2, text2)]) == ("partial", "image (low-ocr)")
+
+    # Empty-body HTML shell uses safe local metadata attributes while skipping external URLs/scripts.
+    pytest.importorskip("lxml")
+    shell = put(tmp_path, "video.html",
+                '<script>bad()</script><div data-composition-id="scene-1" '
+                'data-composition-src="compositions/s01.html"><img src="https://evil.test/x" '
+                'alt="vector spaces"></div>')
+    rows = list(library_extract.decode(shell))
+    assert rows[0][1] == "html-meta"
+    assert "scene-1" in rows[0][2] and "vector spaces" in rows[0][2]
+    assert "evil.test" not in rows[0][2] and "bad" not in rows[0][2]
+
+
+def test_search_inflections_notation_proximity_and_negative_controls(dataset):
+    root, db = dataset
+    put(root, "data/c/sources/prog.md",
+        "String comparison using strcmp returns zero when strings are equal.\n"
+        "Display a 2-D array in rows and columns. Declare four variables.\n")
+    put(root, "data/physics/sources/solid.md",
+        "Di-electrics in cubic crystal: intrinsic Si at 300 K with Schrödinger wave equation.\n"
+        "With neat sketch explain RF SQUID magnetometer.\n")
+    put(root, "data/maths/sources/calc.md",
+        "Find second derivatives of log(x^2 + y^2 + z^2) and prove A^3 = I.\n")
+    put(root, "data/maths/sources/scattered.md",
+        "Find second part. " + ("padding words here " * 30) + "derivatives of log x y z and 3 marks.\n")
+    put(root, "data/c/sources/asm.md",
+        "Explain Assembler and Preprocessor passes in detail.\n")
+    put(root, "data/maths/cie2-2026/Maths_CIE2_Final_Sheet.md",
+        "Eigen values and eigen vectors of a symmetric matrix.\n")
+    put(root, "data/maths/cie2-2026/Maths_CIE2_Practice_Test.md",
+        "Eigen values and eigen vectors of a symmetric matrix.\n")
+    refresh(root, db)
+    library.extract_pending(db, root, 1)
+
+    # Nominalization, orthographic hyphen/spacing/cardinal/diacritic, chemical symbol & math exponent.
+    assert library.search(db, "compare strings strcmp equal", content=True)["hits"][0]["path"].endswith("prog.md")
+    assert library.search(db, "display 2D array rows", content=True)["hits"][0]["path"].endswith("prog.md")
+    assert library.search(db, "declared 4 variables", content=True)["hits"][0]["path"].endswith("prog.md")
+    assert library.search(db, "dielectric silicon 300K Schrodinger", content=True)["hits"][0]["path"].endswith("solid.md")
+
+    # Math exponent: "cube" matches A^3 in calc.md, NEVER "3 marks" in scattered.md.
+    cube_hits = library.search(db, "prove cube", content=True)["hits"]
+    assert [h["path"].split("/")[-1] for h in cube_hits] == ["calc.md"]
+
+    # Tight proximity + preserved repeated-token bigrams outrank scattered mentions.
+    deriv_hits = library.search(db, "second derivatives log x squared y squared z squared", content=True)["hits"]
+    assert deriv_hits[0]["path"].endswith("calc.md")
+
+    # Deliverable Final_Sheet outranks Practice_Test for identical content.
+    eig_hits = library.search(db, "eigenvalues eigenvectors", content=True)["hits"]
+    assert eig_hits[0]["path"].endswith("Final_Sheet.md")
+
+    # Safe format-descriptor fallback in default mode vs strict mode.
+    assert library.search(db, "SQUID RF diagram", content=True, strict=False)["hits"]
+    assert not library.search(db, "SQUID RF diagram", content=True, strict=True)["hits"]
+
+    # Negative control: missing content term ("loader") must NEVER produce false hits.
+    assert not library.search(db, "assembler loader preprocessor", content=True)["hits"]
+
+
+def test_visual_reviews_provenance_and_audit(dataset):
+    root, db = dataset
+    img = put(root, "data/c/sources/p01.png", "not-a-real-image")
+    blank = put(root, "data/c/sources/blank.png", "blank-placeholder")
+    refresh(root, db)
+    library.extract_pending(db, root, 1, ocr="off")
+    # Manually seed sparse units as produced by OCR on unreadable/blank images.
+    with db:
+        digests = {}
+        for rel in ("data/c/sources/p01.png", "data/c/sources/blank.png"):
+            row = db.execute("SELECT doc, digest FROM files WHERE path=?", (rel,)).fetchone()
+            digests[rel] = row["digest"]
+            db.execute("INSERT OR REPLACE INTO documents VALUES(?,'eng','empty','image')", (row["doc"],))
+            db.execute("INSERT INTO units(doc,location,method,body) VALUES(?,'image','sparse','')", (row["doc"],))
+
+    annotations = {
+        "files": {},
+        "visual_reviews": {
+            digests["data/c/sources/p01.png"]: {
+                "image": {
+                    "kind": "handwritten",
+                    "text": "Program to generate Fibonacci series using while loop",
+                    "formulas": ["c = a + b"],
+                    "reviewed_by": "test",
+                }
+            },
+            digests["data/c/sources/blank.png"]: {
+                "image": {"kind": "blank", "note": "Verified blank back page", "reviewed_by": "test"}
+            },
+        },
+    }
+    catalog.ANNOTATIONS_PATH.write_text(json.dumps(annotations), encoding="utf-8")
+    res = library.apply_visual_reviews(db, root)
+    assert res == {"docs": 2, "units": 2}
+    hits = library.search(db, "Fibonacci series loop", content=True)["hits"]
+    assert hits and hits[0]["method"] == "visual-review"
+    blank_doc = db.execute("SELECT d.status, u.method FROM files f JOIN documents d USING(doc) "
+                           "JOIN units u USING(doc) WHERE f.path='data/c/sources/blank.png'").fetchone()
+    assert (blank_doc["status"], blank_doc["method"]) == ("ok", "confirmed-blank")
+    assert not [k for k, _ in library.audit(db, root) if k == "orphaned visual review"]
+
+    # Adding an orphaned review digest is caught by audit().
+    orphan = "0" * 64
+    annotations["visual_reviews"][orphan] = {"image": {"kind": "diagram", "text": "schematic"}}
+    catalog.ANNOTATIONS_PATH.write_text(json.dumps(annotations), encoding="utf-8")
+    assert ("orphaned visual review", orphan) in list(library.audit(db, root))

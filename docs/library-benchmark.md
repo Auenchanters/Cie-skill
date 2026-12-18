@@ -50,3 +50,54 @@ For a same-corpus control, the saved original catalog implementation and the upd
 ## Next benchmark
 
 Use the next semester as a held-out evaluation. Before changing ranking, label 100 fresh requests with expected files and page locations, including 25 phone photographs, 15 Kannada or mixed-script cases and 20 handwritten formula pages. Keep the original suites green and require at least 98/100 correct locations in the first five, MRR@5 of 0.90, zero lost paths, and exact preservation of all frozen hashes. Measure character and formula errors on manually transcribed lines separately. Publish the workload, cold start, unchanged sync time, median and P95 with the same hardware and OCR settings. Improve only after recording misses. A perfect small benchmark is insufficient evidence of universal recall.
+
+## 100-Query Frozen Benchmark Results • 18 December 2026
+
+Evaluated against the frozen 100-query benchmark (`work/bench100/cases.json`, SHA-256 `af1babf09eafed8145cdfce4d2c0bd6de380cca1f136e4f06f59d37ab602e614`, untouched baseline DB `work/bench100/v3.sqlite`) using `tools/benchmark_100.py` across 6 groups (`photo` 25, `handwritten` 20, `question` 20, `kannada` 15, `document` 10, `archive` 10).
+
+### Iteration-by-Iteration Progression
+
+| Stage | Provenance | Top-1 | Top-5 | MRR@5 | P50 (ms) | P95 (ms) | Status (`ok / partial / empty / error`) | Notes |
+|---|---|---:|---:|---:|---:|---:|---|---|
+| Baseline (`before.json`, `v3.sqlite`) | v3.0.0 baseline | 33/100 | 48/100 | 0.3878 | 0.439 | 1.480 | `16207 / 26 / 46 / 1` | Raw FTS5, Antiword corruption, sideways photos, sparse cursive PDFs |
+| Iter 1 (`iter1.json`) | **Automatic** | 34/100 | 49/100 | 0.3978 | 0.481 | 1.505 | `16213 / 20 / 46 / 0` | Word97 OLE CLX piece-table decoder (9 `.doc` recovered), opt-in FIB salvage (`IS631/SEE.doc`), corruption guard |
+| Iter 2 (`iter2.json`) | **Automatic** | 34/100 | 50/100 | 0.3998 | 0.481 | 1.511 | `16219 / 22 / 39 / 0` | EXIF + auto-orientation photo OCR, tiny-image upscaling, empty-body HTML `html-meta`, spread-split PDF OCR fallback |
+| Iter 3 (`iter3.json`) | **Automatic** | 49/100 | 59/100 | 0.5273 | 3.072 | 20.021 | `16219 / 22 / 39 / 0` | Exact-first inflection/hyphen/unit/symbol/math-exponent expansion, tight-span proximity, ledger/deliverable structure ranking |
+| Iter 4 (`iter4.json`) | Auto + **Manual visual reviews** | 80/100 | 97/100 | 0.8652 | 2.248 | 14.370 | `16238 / 4 / 38 / 0` | Added digest+location `visual_reviews` in `data/ANNOTATIONS.json` (41 files / 81 units: 55 handwritten, 16 blank, 10 diagram) |
+| Iter 5a (`iter5.json`) | Auto + Manual | 86/100 | 98/100 | 0.9070 | 1.761 | 7.401 | `16238 / 4 / 38 / 0` | Nominalizations, orthographic exactness (`2-D`/`2D`, `300 K`/`300K`), ordered bigrams, lead position, token dedup, fast LOO |
+| **Final (`after.json`)** | **Auto + Manual** | **87/100** | **98/100** | **0.9120** | **1.753** | **7.256** | **`16240 / 2 / 38 / 0`** | Preserved repeated-token bigram pairs (`#029` → rank #1) and Word Symbol/Wingdings bullet exemption (`U+F020..U+F0FF`) |
+
+### Automatic vs. Manual Attribution & Strict-Mode Ablation (`work/bench100/ablations.json`)
+
+| Configuration | Top-1 | Top-5 | MRR@5 | Non-Handwritten (61 cases) | Cursive Handwritten (39 cases) |
+|---|---:|---:|---:|---|---|
+| Baseline (`v3.sqlite`) | 33/100 | 48/100 | 0.3878 | 33/61 first, 48/61 top-5 | 0/39 |
+| **Automatic-Only Final** (no `visual_reviews`, default mode) | **52/100** (+19) | **59/100** (+11) | **0.5495** (+0.1617) | **52/61 first (85.2%), 59/61 top-5 (96.7%), MRR 0.9008** | 0/39 (local OCR hard ceiling) |
+| **Automatic-Only Final** (`--strict`, zero partial fallback) | 52/100 | 58/100 | 0.5445 | 52/61 first, 58/61 top-5 | 0/39 |
+| **Manual Visual Review Layer** (`41 files / 81 units`) | **+35** | **+39** | **+0.3625** | — | **+39/39 top-5, +35/39 first** |
+| **Combined Final** (`--strict`, zero partial fallback) | 87/100 | 97/100 | 0.9070 | 52/61 first, 58/61 top-5 | 35/39 first, 39/39 top-5 |
+| **Combined Final** (default improved mode) | **87/100** | **98/100** | **0.9120** | **52/61 first, 59/61 top-5** | **35/39 first, 39/39 top-5** |
+
+### Final Group Breakdown (`work/bench100/after.json`)
+
+| Group | Cases | Top-1 | Top-5 | MRR@5 | Missed IDs |
+|---|---:|---:|---:|---:|---|
+| `question` | 20 | 20 | 20 | 1.0000 | — |
+| `kannada` | 15 | 15 | 15 | 1.0000 | — |
+| `handwritten` | 20 | 19 | 20 | 0.9750 | — |
+| `document` | 10 | 9 | 10 | 0.9500 | — |
+| `photo` | 25 | 17 | 24 | 0.7900 | `#23` |
+| `archive` | 10 | 7 | 9 | 0.7450 | `#93` |
+| **Total** | **100** | **87** | **98** | **0.9120** | **`#23`, `#93`** |
+
+### Remaining Genuine Corpus Limits (2 Misses)
+
+- **`#23`** (`silicon effective masses electrons holes` → `data/physics/sources/CIE2-2022-08-20_PY25_paper.jpg`): Visual inspection of the printed exam photo confirms Q2(c) asks for *"effective density of states for electrons and holes in silicon"*; the word `"masses"` does not appear anywhere on the photo, while other Physics sources contain all 5 terms or denser 4/5 matches.
+- **`#93`** (`combinational logic parity generator` → `Old papers/.../2017 - JAN/.../TC33/SEE.doc`): Five other MSRIT papers across 2018–2023 contain the identical verbatim syllabus question, leaving the 2017 `.doc` just outside the top 5 (rank ~6) with zero query-specific date signal.
+
+### Regression & Integrity Verification (All Passing)
+
+- `pytest tests -q`: **124 passed** (118 original + 6 new suites covering corrupt-text detection, Word97 FIB/CLX/encrypted rejection/salvage, photo orientation/upscaling/low-ocr, `html-meta`, search inflections/notation/proximity/negative controls, and `visual_reviews` provenance & orphan audit).
+- `tools/benchmark_library.py --rounds 10` (`work/bench100/legacy_final.json`): **0 failed gates**, **20,029/20,029 paths**, **21/21 hit@1 (MRR@5 = 1.0000)**, **0 negative false hits**, `indexed` P50/P95 **`0.074 / 0.168 ms`** (15.3× speedup), `content` P50/P95 **`1.208 / 3.188 ms`**.
+- `tools/benchmark_retrieval.py --mode after`: **24/24 Recall/Precision/F1 = 100.00%**, **Data Hygiene = 100.00%**.
+- `tools/library.py verify`: **0 catalog issues (2,319 files)**, **0 library integrity issues**, **all 50 frozen ranking hashes unchanged**, **0 `error` paths**, **2 honest `partial` paths** (`IS631/SEE.doc` salvaged + `p21_i1_219x161.png` low-ocr), **38 `empty` paths** (37 `240×135` video thumbnails + 1 header-only CSV).

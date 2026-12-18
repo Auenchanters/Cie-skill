@@ -13,7 +13,7 @@ Start with [data/INDEX.md](../data/INDEX.md) on the course machine. The compact 
 | `data/old-papers/index.csv` | Mapping from original archive path to course, printed code, overlap, confidence and selected copy. |
 | `data/<subject>/` and exam subfolders | Ledgers, course settings, frozen rankings, scorecards and final PDFs. Prior study aids are under `prior-study/`. Use `--canonical` when looking for current material. |
 | `data/<subject>/history.jsonl` | One history per scored course where available. |
-| `data/ANNOTATIONS.json` and `data/IMPORTS.json` | Captions, tags, canonical overrides, original input names, destination paths and import checksums. |
+| `data/ANNOTATIONS.json` and `data/IMPORTS.json` | Captions, tags, canonical overrides, digest-and-location-keyed `visual_reviews` (explicit provenance: `visual-review`, `visual-diagram`, `confirmed-blank`), original input names, destination paths and import checksums. |
 | `cie-skill/references/`, `cie-skill/SKILL.md`, `README.md`, `docs/*.md` | Project instructions and reference material. Search with `--area reference`. |
 | `work/library.sqlite` | Rebuildable SQLite FTS5 database. Each path has its own metadata. Equal SHA-256 digests with the same extension share decoded units. |
 | `work/print/` | Render receipts. Original HTML, images, PDFs and audio remain separate. |
@@ -32,7 +32,7 @@ python tools/library.py status --review
 python tools/library.py verify
 ```
 
-A plain search matches filenames and metadata. Add `--content` for literal terms in the same page, question, slide, image, Word document or text block. Use `--phrase` for consecutive words. By default all supplied terms must match. Drop uncertain words when searching OCR. Quotes and operators are treated as text. `--limit 0` returns every hit. Otherwise the CLI reports whether more results are available and supplies the next offset. A grouped ledger search keeps the best match per subject and question ID. Omit grouping when comparing versions. CSV record numbers count the header as record one. PDF page numbers start at one.
+A plain search matches filenames and metadata. Add `--content` for terms in the same page, question, slide, image, Word document or text block. Content search uses exact-first FTS5 matching with conservative inflection/nominalization, hyphen/compound/unit, cardinal-number, unambiguous chemical-symbol and regex-verified math-exponent expansion (`A^3`/`cube`, `x^2`/`squared`, `A^T`/`transpose`), followed by tight-span proximity, ordered-bigram, lead-position and structural ranking. Add `--strict` to disable query-term fallback (such as dropping generic exam-format descriptors like `diagram` or `sketch`), or `--phrase` for exact consecutive words. Quotes and operators are treated as text. `--limit 0` returns every hit. Otherwise the CLI reports whether more results are available and supplies the next offset. A grouped ledger search keeps the best match per subject and question ID. Omit grouping when comparing versions. CSV record numbers count the header as record one. PDF page numbers start at one.
 
 Open the original page to check mathematical symbols, marks, code, handwriting, tables and diagrams. An OCR hit helps locate evidence. It does not establish transcription accuracy. For example, to inspect the first page of the scanned Maths notes:
 
@@ -64,13 +64,13 @@ python tools/library.py sync --ocr papers
 python tools/library.py status --review
 ```
 
-The default OCR scope is source photos and course PDFs. `--ocr papers` includes sparse archive PDFs. `--ocr all` also processes non-cache images such as QA page renders. `--ocr off` skips new OCR. `--retry` retries incomplete decodes. A stopped extraction can resume from the last committed batch. Larger worker counts increase memory use. Run a single sync writer at a time.
+The default OCR scope is source photos and course PDFs. `--ocr papers` includes sparse archive PDFs. `--ocr all` also processes non-cache images such as QA page renders. `--ocr off` skips new OCR. `--retry` retries incomplete decodes. `--salvage-doc` opts in to bounded, FIB-validated text salvage for damaged legacy `.doc` OLE containers (encrypted `.doc` files are always rejected; salvaged records stay visibly flagged `partial: document (salvaged)`). `--no-visual-reviews` skips applying `data/ANNOTATIONS.json["visual_reviews"]` during sync. A stopped extraction can resume from the last committed batch. Larger worker counts increase memory use. Run a single sync writer at a time.
 
-Optional Windows OCR accelerates English PDF and generated image decoding. The local installation is isolated under `work/ocr-deps`. In a fresh PowerShell session, use the following commands. The first command is only needed on a new machine.
+Optional local helper packages under `work/doc-deps` (`olefile`, for Word97 CLX piece-table recovery when Antiword fails or emits corrupt surrogates/binary text) and `work/ocr-deps` (Windows OCR `winrt-*`, for English PDFs and auto-oriented photos) are discovered automatically by `tools/library_extract.py` without setting `PYTHONPATH`. On a fresh machine, install them once:
 
 ```powershell
+uv pip install --target work/doc-deps olefile
 uv pip install --target work/ocr-deps winrt-Windows.Media.Ocr winrt-Windows.Graphics.Imaging winrt-Windows.Globalization winrt-Windows.Foundation winrt-Windows.Storage.Streams winrt-Windows.Foundation.Collections
-$env:PYTHONPATH = (Resolve-Path work/ocr-deps).Path
 python tools/library.py sync --ocr all --windows-ocr
 ```
 
@@ -88,6 +88,7 @@ Use only trusted local study HTML. Edge uses an isolated temporary profile and p
 python -m pytest tests -q
 python tools/benchmark_retrieval.py --mode after
 python tools/benchmark_library.py --rounds 10 --pdf --out work/library-results.json
+python tools/benchmark_100.py --out work/bench100/run.json
 ```
 
 Run timings on an idle machine. See [the benchmark report](library-benchmark.md) for the measured corpus, timing boundaries and remaining weaknesses.
